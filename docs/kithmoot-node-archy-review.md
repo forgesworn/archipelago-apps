@@ -21,7 +21,8 @@ gate the ForgeSworn PR53–PR55 chain.
 - Current UI/controller source: `6c27156de8f4744c08cf7fefde76b41763c0910d`;
   see the [live review pack](kithmoot-node-dashboard-review.md) for the exact
   private image, browser captures and retained host accessibility finding.
-- Draft [PR 53](https://github.com/forgesworn/archipelago-apps/pull/53).
+- Merged private ForgeSworn [PR 53](https://github.com/forgesworn/archipelago-apps/pull/53);
+  official-core submission and approval remain separate.
 - Live Linux x64 candidate: see the [demo review pack](kithmoot-node-demo-review.md)
   for the installed image, patched host revision, private access and rollback.
 - The original [ARM64 fixture evidence](evidence/kithmoot-node-archy-20261103.json)
