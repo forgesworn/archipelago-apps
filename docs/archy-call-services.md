@@ -1,10 +1,44 @@
 # Operator-owned call services on Archy
 
+**Status update, 14 November 2026:** this is the original 23 October lab
+experiment and design record, not the current integration handover. Spry pairing
+has since been released through the Archy catalogue; see the
+[delivery record](spry-delivery-20261024.md) and [package guide](../apps/spry/README.md).
+Spry's versioned public-advert profile and KithMoot's opt-in signed discovery,
+credential retrieval and renewal were subsequently implemented and merged in
+[KithMoot PR573](https://github.com/forgesworn/kithmoot/pull/573), using the
+[shared profile fixtures](https://github.com/forgesworn/kithmoot/blob/main/docs/2026-10-25-public-relay-discovery.md).
+They are separate from admission-controlled private node rooms.
+
+The private KithMoot-node integration is now the relevant Archy candidate. Its
+[current review pack](kithmoot-node-archy-review.md) records the installed demo,
+merged private ForgeSworn delivery and pending official-core maintainer review.
+Browser renewal and blocked-UDP/TLS443 recovery, multiparty endurance and
+Android-emulator media have later passes in KithMoot's
+[network](https://github.com/forgesworn/kithmoot/blob/main/docs/kithmoot-node-network-recovery.md)
+and [endurance](https://github.com/forgesworn/kithmoot/blob/main/docs/node-call-endurance.md)
+records. Android 0.6.136 replaced the WebRTC build whose missing ISRG roots
+caused the earlier native trusted-TLS failure; physical no-Play GrapheneOS media,
+independent mobile networks and perceived quality remain separate acceptance
+gates. The full hosted Android main workflow at
+`0cfab07770fb000922e972bda54f5c3a811f75ba`
+[passed all 17 jobs](https://github.com/forgesworn/kithmoot-android/actions/runs/43647413770),
+including both signing-lineage emulators; this does not replace physical
+acceptance. Public signed KithMoot-node/Shelter distribution is not implied.
+
+The combined Spry/RelaySwarm/Sapflow encrypted forwarding adapter is also
+implemented as a [separate experimental SDK](https://github.com/forgesworn/kithmoot/blob/main/docs/realtime-call-adapter.md),
+with measured 2/4/8-participant media and operator-replacement fixtures. It does
+not switch the existing website or Android call engine to that path.
+
+The remainder preserves the original experiment, its evidence and its design
+constraints. Later passes do not make this loopback preparer a public package.
+
 23 October 2026. Package experiment, owner-operated public transport
 qualification and proposed discovery boundary. This is not a complete call
 stack, implemented signed discovery or legal advice.
 
-**Current qualification:** after signer-authorised lab installation, the owner
+**Original qualification:** after signer-authorised lab installation, the owner
 promoted this instance to invited public TURN. External UDP/TCP/trusted-TLS
 data and generated browser media passed, including after certificate-renewal
 dry-run/restart. The dashboard remains private; credentials are minted offline
@@ -81,7 +115,7 @@ remaining networking and certificate qualification below. The [operator
 endpoint plan](archy-call-endpoint-plan.md) separates process bind arguments,
 host/provider firewalls, NAT and certificate responsibilities.
 
-## Discovery design to implement
+## Original discovery design
 
 Use the existing Wildbloom opt-in discovery work as a design precedent, not
 its storage schema as a transport schema. The current `402-announce/storage`
@@ -175,7 +209,7 @@ addresses, authentication state and packet buffers are still processed.
 Host, orchestration, crash-dump and provider logging need deployment readback.
 No new service-launch deadline or cost is assigned by this local experiment.
 
-## Remaining gates
+## Original experiment gates
 
 - Apply and read back the bounded relay-port firewall/NAT plan on a real
   operator node. Range selection is implemented; this package remains local.
@@ -203,7 +237,7 @@ The subsequent [existing-node qualification](archy-spry-node-qualification.md)
 and [installed-service handover](archy-spry-installed-20261023.md) built the
 same pinned source for Linux AMD64, verified it on the node and installed it
 through the package API after signer approval. Public exposure and discovery
-remain pending.
+were pending at that point.
 
 The [revision 2 evidence](evidence/archy-spry-bounded-20261023.json) records
 eleven passing package tests, both manifest validators, the refreshed Linux

@@ -99,7 +99,8 @@ All captured pairing material is a non-functional fixture string.
 - Controller source: `6c27156de8f4744c08cf7fefde76b41763c0910d`.
 - Spry source: `31c728f947fda91b8500748edf5ff913452aec38`,
   [backend PR38](https://github.com/forgesworn/spry-turn/pull/38).
-- Draft [app PR53](https://github.com/forgesworn/archipelago-apps/pull/53).
+- Merged private ForgeSworn [app PR53](https://github.com/forgesworn/archipelago-apps/pull/53);
+  official-core submission and approval remain separate.
 - Private image: `localhost/kithmoot-node:0.1.0-rc.1-capacity-8b815bbabe06`;
   image ID `2ccdc2b17784f9df107080279c112e565a5a1615f85336e92d6842c1ecf08ef5`.
 - Open <https://demo.forgesworn.dev/dashboard> through the existing private
