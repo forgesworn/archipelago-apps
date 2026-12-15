@@ -64,6 +64,25 @@ jobs:
       - run: |
           sudo apt-get update && sudo apt-get install -y python3-yaml
           node tests/smoke/seller-capacity.mjs "${{ needs.wildbloom-node-plan.outputs.tag }}-${{ matrix.arch }}"
+      # A branch candidate is never pushed, so a maintainer review node cannot
+      # pull it. Keep the tested image under its final tag for `podman load`.
+      - name: Save the tested candidate for review
+        if: github.ref != 'refs/heads/main'
+        run: |
+          tag='${{ needs.wildbloom-node-plan.outputs.tag }}'
+          out="$RUNNER_TEMP/review-image"
+          mkdir -p "$out"
+          docker tag "$tag-${{ matrix.arch }}" "$tag"
+          docker save "$tag" | gzip > "$out/wildbloom-node-${{ matrix.arch }}.tar.gz"
+          (cd "$out" && sha256sum "wildbloom-node-${{ matrix.arch }}.tar.gz" > "wildbloom-node-${{ matrix.arch }}.sha256")
+      - name: Retain the candidate image for review
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: wildbloom-node-review-${{ github.sha }}-${{ matrix.arch }}
+          path: ${{ runner.temp }}/review-image/
+          if-no-files-found: error
+          retention-days: 14
       - name: Publish immutable architecture image
         if: needs.wildbloom-node-plan.outputs.push == 'true' && github.ref == 'refs/heads/main'
         run: |
