@@ -21,7 +21,7 @@ WILDBLOOM_NODE_PKG_REV=1
 SPRY_REF=a84bede353b21f168c3eb7ad030e45b5d501d6d4
 SPRY_PKG_REV=8
 # Bumped whenever upstream/patches changes; names the backend release asset.
-BACKEND_PATCH_LEVEL=13
+BACKEND_PATCH_LEVEL=14
 # Frontend build: bumped whenever upstream/patches or the build recipe changes;
 # names the frontend release asset. Beta's locked Vitest/vue-i18n require newer
 # Node than upstream's stale Node 20 CI setting; use the qualified Node 24 line.

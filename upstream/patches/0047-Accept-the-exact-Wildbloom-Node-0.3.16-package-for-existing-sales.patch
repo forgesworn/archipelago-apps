@@ -1,0 +1,39 @@
+From bf33c78ca6b7402d01e48e23c6dc6c6c5bf1cd36 Mon Sep 17 00:00:00 2001
+From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 09:19:36 +0000
+Subject: [PATCH] Accept the exact Wildbloom Node 0.3.16 package for existing
+ sales
+
+---
+ core/archipelago/src/settings/wildbloom_storage.rs | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/core/archipelago/src/settings/wildbloom_storage.rs b/core/archipelago/src/settings/wildbloom_storage.rs
+index 8cfffb9..d9576bd 100644
+--- a/core/archipelago/src/settings/wildbloom_storage.rs
++++ b/core/archipelago/src/settings/wildbloom_storage.rs
+@@ -20,6 +20,7 @@ pub fn compatible_node_image(image: &str) -> bool {
+             | "ghcr.io/forgesworn/wildbloom-node:0.3.5-b9a7cf4-2"
+             | "ghcr.io/forgesworn/wildbloom-node:0.3.5-b9a7cf4-3"
+             | "ghcr.io/forgesworn/wildbloom-node:0.3.15-165798d-1"
++            | "ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-1"
+     )
+ }
+ 
+@@ -608,9 +609,13 @@ mod tests {
+         assert!(compatible_node_image(
+             "ghcr.io/forgesworn/wildbloom-node:0.3.15-165798d-1"
+         ));
++        assert!(compatible_node_image(
++            "ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-1"
++        ));
+         for image in [
+             "ghcr.io/forgesworn/wildbloom-node:latest",
+             "ghcr.io/forgesworn/wildbloom-node:0.3.15-165798d-2",
++            "ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-2",
+             "ghcr.io/forgesworn/wildbloom-node:0.3.5-b9a7cf4-4",
+             "unrelated:0.3.5-b9a7cf4-2",
+         ] {
+-- 
+2.39.5 (Apple Git-154)
+
