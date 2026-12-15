@@ -105,11 +105,12 @@ update uses this image. Use `arm64` in place of `amd64` on an arm64 node:
 ```sh
 gh run download 49508512617 -R forgesworn/archipelago-apps -n wildbloom-node-review-d25cab156676d9b4816f6a297f6fc36f87803368-amd64
 sha256sum -c wildbloom-node-amd64.sha256
-scp wildbloom-node-amd64.tar.gz "$NODE":/tmp/
 ssh "$NODE" 'cd / && runuser -u archipelago -- env HOME=/home/archipelago \
-  XDG_RUNTIME_DIR=/run/user/1000 podman load -i /tmp/wildbloom-node-amd64.tar.gz \
-  && rm /tmp/wildbloom-node-amd64.tar.gz'
+  XDG_RUNTIME_DIR=/run/user/1000 podman load' < wildbloom-node-amd64.tar.gz
 ```
+
+The archive goes over standard input, so the recipe's `umask 077` cannot leave
+a root-only copy on the node that the `archipelago` user cannot read.
 
 It should print `Loaded image: ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-1`.
 The review node keeps this branch build under the final tag afterwards; the
@@ -173,6 +174,11 @@ not republished.
 ## Not covered
 
 - No installed-node run of this candidate yet; that is the ZAT step.
+- p13 ships Wildbloom Node `0.3.5-b9a7cf4-3`. CI upgrades from
+  `0.2.2-b3b254b-2`, `0.3.5-4474ce1-2` and `0.3.15-165798d-1`, not from that
+  exact build; the **Wildbloom Node update** step on a p13 review node covers it.
+- The image archives were checked with `docker load` on an arm64 machine (exact
+  tag, `wildbloomd 0.3.16`), not with `podman load` on a node.
 - No captures: the dashboard UI itself is unchanged, and Spry's UI files are
   unchanged since the p13 captures.
 - Physical-client acceptance.
