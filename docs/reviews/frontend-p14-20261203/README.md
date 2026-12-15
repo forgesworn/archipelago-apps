@@ -1,18 +1,20 @@
 # Frontend p14 review: Spry relay pairing, Wildbloom Node stored files and storage sales after the 0.3.16 update
 
-**Maintainer must review and approve UI work on the Spry pairing approval
-(**My Apps → Spry → Pair with KithMoot**), Wildbloom Node stored-file viewing
-and **Settings → Storage & selling** after the Wildbloom Node update, as
-installed from Archipelago, before merging or approval. ZAT pending.**
+**Owner decision, 15 December: maintainer review (ZAT) is required for changes
+to core Archipelago screens only. This release changes none, so it ships
+without ZAT.** Since frontend p13 the Archy pins, the frontend build recipe and
+every `neode-ui` patch are unchanged; the two new upstream patches (0046, 0047)
+touch only the backend's Wildbloom Node compatibility list. The changes below
+are in ForgeSworn's own packaged apps. The steps remain the acceptance
+checklist for these screens.
 
 **Revised 15 December.** At the owner's request this candidate now also carries
 Wildbloom Node 0.3.16 and backend p14. It replaces the 3 December candidate
 (`d50433f`), and any copy of the earlier pack is superseded.
-[PR74](https://github.com/forgesworn/archipelago-apps/pull/74) stays unmerged
-until approval is recorded on it. Merging now publishes three things: the image
+Merging [PR74](https://github.com/forgesworn/archipelago-apps/pull/74)
+publishes three things: the image
 `ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-1`,
-`backend-v2.1.0-beta.2-p14` and `frontend-v2.1.0-beta.2-p14`. No maintainer
-has been contacted.
+`backend-v2.1.0-beta.2-p14` and `frontend-v2.1.0-beta.2-p14`.
 
 ## Candidate
 
@@ -173,7 +175,7 @@ not republished.
 
 ## Not covered
 
-- No installed-node run of this candidate yet; that is the ZAT step.
+- No installed-node run of this candidate.
 - p13 ships Wildbloom Node `0.3.5-b9a7cf4-3`. CI upgrades from
   `0.2.2-b3b254b-2`, `0.3.5-4474ce1-2` and `0.3.15-165798d-1`, not from that
   exact build; the **Wildbloom Node update** step on a p13 review node covers it.
@@ -182,5 +184,3 @@ not republished.
 - No captures: the dashboard UI itself is unchanged, and Spry's UI files are
   unchanged since the p13 captures.
 - Physical-client acceptance.
-
-Record the maintainer's decision and the reviewed revision on PR74.
