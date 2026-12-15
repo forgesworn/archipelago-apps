@@ -13,7 +13,7 @@ FRONTEND_SHA256=c2ef014b5ce3c660c5c0f09a552202923d1425e63610a4976745b50bd5340195
 FRONTEND_FALLBACK_URL=https://github.com/forgesworn/archipelago-apps/releases/download/frontend-base-v2.1.0-beta.2/upstream-archipelago-frontend-2.1.0-beta.2.tar.gz
 FRONTEND_FALLBACK_SHA256=c2ef014b5ce3c660c5c0f09a552202923d1425e63610a4976745b50bd5340195
 WILDBLOOM_REF=ee21ed5b2590c729e98ca596914640b2dab47089
-WILDBLOOM_NODE_REF=165798db9261d550c0394be846290ba1589a5942
+WILDBLOOM_NODE_REF=5e2a33aaf24f003c124f0f5480de69ea16cce30c
 # Packaging revisions: bump when the image changes without an upstream pin change.
 # The node never re-pulls an existing tag, so every image change needs a new tag.
 WILDBLOOM_PKG_REV=5

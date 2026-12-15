@@ -1,29 +1,31 @@
 diff --git a/Cargo.lock b/Cargo.lock
-index bb1d1e7..775fc39 100644
+index 7acdea0..d6f2f23 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -2332,7 +2332,6 @@ dependencies = [
+@@ -2330,7 +2330,6 @@ dependencies = [
  [[package]]
  name = "shelter-kit"
- version = "0.6.1"
--source = "git+https://github.com/forgesworn/shelter-kit?tag=v0.6.1#6ad89f1f281af14410f637f5a3e5f32fc6fae3a9"
+ version = "0.6.3"
+-source = "git+https://github.com/forgesworn/shelter-kit?tag=v0.6.3#d16ce31ac1747b0dfcb849e18835a492749b8919"
  dependencies = [
   "axum",
   "base64 0.23.1",
 diff --git a/Cargo.toml b/Cargo.toml
-index 8a5bc5d..9f8870d 100644
+index efd7734..ac24b16 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
-@@ -1,4 +1,5 @@
+@@ -1,6 +1,6 @@
  [workspace]
-+exclude = ["vendor/shelter-kit"]
  members = ["crates/wildbloomd", "crates/private-state", "crates/release-verify", "crates/wildbloom-checkout", "crates/envelope"]
+-exclude = ["vendor/faster-hex"]
++exclude = ["vendor/faster-hex", "vendor/shelter-kit"]
  resolver = "3"
  
-@@ -33,3 +34,6 @@ tracing = "0.1.41"
- tracing-subscriber = { version = "0.3.20", features = ["env-filter", "fmt"] }
- url = "2.5.7"
- wildbloom-core = { package = "shelter-kit", git = "https://github.com/forgesworn/shelter-kit", tag = "v0.6.1" }
+ [workspace.package]
+@@ -37,3 +37,6 @@ wildbloom-core = { package = "shelter-kit", git = "https://github.com/forgesworn
+ 
+ [patch.crates-io]
+ faster-hex = { path = "vendor/faster-hex" }
 +
 +[patch."https://github.com/forgesworn/shelter-kit"]
 +shelter-kit = { path = "vendor/shelter-kit" }
