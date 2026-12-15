@@ -1,7 +1,7 @@
 app:
   id: wildbloom-node
   name: Wildbloom Node
-  version: 0.3.15
+  version: 0.3.16
   upstream:
     kind: github
     repo: forgesworn/wildbloom-node
@@ -9,7 +9,7 @@ app:
   category: nostr
 
   container:
-    image: ghcr.io/forgesworn/wildbloom-node:0.3.15-165798d-1
+    image: ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-1
     pull_policy: if-not-present
     network: archy-net
     derived_env:

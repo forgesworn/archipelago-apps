@@ -49,7 +49,8 @@ class RecoveryTests(unittest.TestCase):
             r.configuration(self.root, self.settings, self.execute)
         for image in ['ghcr.io/forgesworn/wildbloom-node:latest',
                       'ghcr.io/forgesworn/wildbloom-node:0.3.5-b9a7cf4-4',
-                      'ghcr.io/forgesworn/wildbloom-node:0.3.15-165798d-2']:
+                      'ghcr.io/forgesworn/wildbloom-node:0.3.15-165798d-2',
+                      'ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-2']:
             self.image = image
             with self.assertRaises(r.Refused):
                 r.configuration(self.root, self.settings, self.execute)

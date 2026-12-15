@@ -13,7 +13,7 @@ COPY checkout-sales-capacity.patch shelter-sales-capacity.patch /patches/
 # Package-scoped patches against the exact Node and Shelter inputs. Keep the
 # original repositories untouched; replace these with upstream pins when merged.
 RUN git clone --quiet --no-checkout https://github.com/forgesworn/shelter-kit.git vendor/shelter-kit \
-    && git -C vendor/shelter-kit checkout --quiet 6ad89f1f281af14410f637f5a3e5f32fc6fae3a9 \
+    && git -C vendor/shelter-kit checkout --quiet d16ce31ac1747b0dfcb849e18835a492749b8919 \
     && git -C vendor/shelter-kit apply --check /patches/shelter-sales-capacity.patch \
     && git -C vendor/shelter-kit apply /patches/shelter-sales-capacity.patch \
     && git apply --check /patches/checkout-sales-capacity.patch \
