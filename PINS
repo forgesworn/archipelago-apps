@@ -19,10 +19,10 @@ WILDBLOOM_REF=ee21ed5b2590c729e98ca596914640b2dab47089
 WILDBLOOM_NODE_REF=5e2a33aaf24f003c124f0f5480de69ea16cce30c
 # Packaging revisions: bump when the image changes without an upstream pin change.
 # The node never re-pulls an existing tag, so every image change needs a new tag.
-WILDBLOOM_PKG_REV=5
+WILDBLOOM_PKG_REV=6
 WILDBLOOM_NODE_PKG_REV=1
 SPRY_REF=a84bede353b21f168c3eb7ad030e45b5d501d6d4
-SPRY_PKG_REV=8
+SPRY_PKG_REV=9
 # Bumped whenever upstream/patches changes; names the backend release asset.
 BACKEND_PATCH_LEVEL=1
 # Frontend build: bumped whenever upstream/patches or the build recipe changes;
