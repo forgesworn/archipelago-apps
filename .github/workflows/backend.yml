@@ -68,7 +68,8 @@ jobs:
           # Tor runs only inside the harness's offline, disposable namespace.
           sudo systemctl mask tor.service tor@default.service
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends tor
+          # ffmpeg: v2.1.34 tests the film renderer against the real encoder.
+          sudo apt-get install -y --no-install-recommends tor ffmpeg
           # Ubuntu 24's Podman 4.9 generator rejects StopTimeout. Qualify the
           # generated units with the real Podman 5 generator, not a mock or skip.
           (cd .cache/ci-quadlet && CGO_ENABLED=0 go build -mod=vendor -p 2 -o "$RUNNER_TEMP/quadlet" ./cmd/quadlet)
