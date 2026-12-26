@@ -7,14 +7,13 @@ builds a pinned release of the app. Images are published to
 `ghcr.io/forgesworn/<id>`. `upstream/patches/` holds changes we propose to
 Archipelago itself.
 
-This branch prepares compatibility with **Archy 2.1.0-beta.2**. It is a review
-candidate: installed-node migration, recovery rehearsal and maintainer approval
-are still required. Follow the [beta assessment](docs/archy-beta2-upgrade.md)
-before changing an existing server. The fresh-host installer refuses existing
-nodes, and the alpha updater is not a beta migration path.
-
-For the next actions, work locations and completion gates, follow the
-[beta upgrade goals and handover](docs/archy-beta2-goals.md).
+The pinned Archipelago release is **v2.1.34**, an upstream public beta. Our
+patches are rebased onto it, but no installed node has been moved to it yet:
+that still needs its own backup, migration rehearsal and maintainer approval.
+[What changed in the rebase](docs/upstream-notes.md#rebase-onto-v2134-archy-f40a28e)
+lists the patches that went upstream or were dropped. The fresh-host installer
+refuses existing nodes. The [2.1.0-beta.2 assessment](docs/archy-beta2-upgrade.md)
+and [handover](docs/archy-beta2-goals.md) describe the previous pin.
 
 | App | What it is |
 |---|---|

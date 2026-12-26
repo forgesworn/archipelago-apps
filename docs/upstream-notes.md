@@ -4,6 +4,42 @@ Observations about Archipelago (archy) made while packaging apps, kept here so
 they can be offered to the maintainers. Each entry names the archy commit it was
 checked against.
 
+## Rebase onto v2.1.34 (archy `f40a28e`)
+
+The patch stack now targets `v2.1.34` and holds 41 patches instead of 47. Patch
+numbers in older entries refer to the stack of their own time.
+
+Dropped, because upstream now does the same thing or removed the code involved
+(old numbers):
+
+- 0017, DOMPurify 3.4.17: upstream's lock file has that version.
+- 0019, App Store cache key: the store no longer keeps its catalogue between
+  visits, so there is no stale copy to invalidate.
+- 0040, managed app login from a signer session: upstream has the same change.
+- 0041, linked-signer exception to fresh password proof: upstream no longer
+  lists `identity.nostr-sign` or `node.nostr-sign` among the calls needing it.
+- 0043 and 0044, linked identities in the launcher's Ed25519 handoff: upstream
+  replaced that handoff with `identity.app-login`, offered only to its own apps.
+
+Reduced:
+
+- 0042 only lists our four apps so that they appear under My Apps. Upstream
+  fixed the credential prompt on launch itself.
+- 0045 adds our native apps to the identity picker and refuses to sign before
+  one is chosen. They receive the public key and name, never a generic proof.
+- 0032 no longer touches the store catalogue.
+
+Release changes that affect packaging:
+
+- Downloads moved to `pliki.archipelago.builders`; `ARCHY_ASSETS` in `PINS`.
+- The signed frontend asset now carries two inputs that are not in Git: the
+  image verifier (`cosign-native.sh`, a native binary despite its name) and the
+  Debian prerequisite packages. `stage-runtime-payload.py` keeps both and checks
+  them against the hashes in the pinned source.
+- The daemon refuses to verify images unless the verifier, its key and every
+  directory above them belong to root, so `install-lite.sh` leaves
+  `/opt/archipelago/scripts` with root as upstream's installer does.
+
 ## Beta 2 rebasing (archy `5aac0d2`)
 
 The active patch stack now targets `v2.1.0-beta.2`. Patch numbers below are
