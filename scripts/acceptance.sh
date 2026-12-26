@@ -108,7 +108,7 @@ cp "$payload" /root/acceptance-blob.bin
 
 # 6. Signer script present in the Wildbloom container.
 page=$(curl -fsS http://127.0.0.1:3743/) || fail "Wildbloom page not served on loopback"
-grep -qF 'nostr-provider.js?v=tab-signer-v4' <<<"$page" || fail "no signer injection"
+grep -qF 'nostr-provider.js?v=tab-signer-v6' <<<"$page" || fail "no signer injection"
 provider=$(curl -fsS http://127.0.0.1:3743/nostr-provider.js) || fail "provider not served"
 grep -q 'NIP-07' <<<"$provider" || fail "provider not copied from host"
 echo "signer injection and provider present"

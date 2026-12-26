@@ -20,7 +20,7 @@ for _ in $(seq 20); do curl -fsS http://127.0.0.1:3743/ >/dev/null && break; sle
 # localhost inside the container, which resolves to ::1. Probe it the same way.
 docker exec "$cid" sh -c 'wget -q -T 5 -O /dev/null http://localhost:3743/'
 html=$(curl -fsS http://127.0.0.1:3743/)
-grep -qF '<script src="/nostr-provider.js?v=tab-signer-v4"></script>' <<<"$html"
+grep -qF '<script src="/nostr-provider.js?v=tab-signer-v6"></script>' <<<"$html"
 grep -qF '<script src="/archipelago-node.js"></script>' <<<"$html"
 curl -fsSI http://127.0.0.1:3743/archipelago-config.js | grep -qi '^cache-control: no-store'
 grep -qF "script-src 'self'" <<<"$html"
@@ -32,7 +32,7 @@ provider=$(curl -fsS http://127.0.0.1:3743/nostr-provider.js)
 grep -qF "type: 'nostr-request'" <<<"$provider"
 # SPA fallback keeps the injection; this does not prove deep-link assets load (Vite base "./").
 fallback=$(curl -fsS http://127.0.0.1:3743/some/deep/link)
-grep -qF 'nostr-provider.js?v=tab-signer-v4' <<<"$fallback"
+grep -qF 'nostr-provider.js?v=tab-signer-v6' <<<"$fallback"
 # Unsupported API probes must never look like a working login service.
 for path in /api/nostr-auth/health /api/auth/nostr/session; do
   code=$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:3743$path")
