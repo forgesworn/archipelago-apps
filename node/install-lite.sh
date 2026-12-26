@@ -27,6 +27,8 @@ for existing in /var/lib/archipelago /etc/archipelago /opt/archipelago \
   fi
 done
 . "$bundle/PINS"
+# An empty script would run, make no certificate and leave the host half installed.
+test -s "$bundle/first-boot-secrets.sh" || { echo "bundle is missing the first-boot script" >&2; exit 1; }
 test -f "$bundle/recover-wildbloom-payment.py" || { echo "bundle is missing the payment recovery tool" >&2; exit 1; }
 if [ "$runtime" = docker ]; then
   # This is a fresh-host recipe, not a migration of existing Podman apps.

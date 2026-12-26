@@ -83,10 +83,9 @@ selection, TLS, tracked firewall changes and private per-device profiles.
      --pattern frontend.tar.gz --pattern frontend.sha256 -D "$S"
    # Or upstream's own asset instead (no frontend.sha256; PINS FRONTEND_SHA256 checks it):
    #   curl -fL -o "$S/frontend.tar.gz" \
-   #     "https://source.archipelago-foundation.org/lfg2025/archy/releases/download/${ARCHY_RELEASE}/archipelago-frontend-${ARCHY_RELEASE#v}.tar.gz"
+   #     "${ARCHY_ASSETS}/${ARCHY_RELEASE}/archipelago-frontend-${ARCHY_RELEASE#v}.tar.gz"
    scripts/fetch-archy.sh "$S/archy"
-   sed -n "/<<'SECRETSSCRIPT'/,/^SECRETSSCRIPT\$/p" "$S/archy/image-recipe/_archived/build-auto-installer-iso.sh" \
-     | sed '1d;$d' > "$S/first-boot-secrets.sh"
+   cp "$S/archy/scripts/first-boot-secrets.sh" "$S/"
    ssh root@<node-ip> 'rm -rf /root/bundle'
    rsync -a --exclude .git "$S/" root@<node-ip>:/root/bundle/
    ```
