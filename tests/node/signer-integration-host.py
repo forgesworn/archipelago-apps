@@ -65,7 +65,7 @@ def healthy():
     try:
         value = rpc('health')
         return value['status'] == 'ok' and value['crash_recovery_complete'] and \
-            value['version'] == '2.1.0-beta.2-dev'
+            value['version'] == '2.1.34-dev'
     except Exception:
         return False
 

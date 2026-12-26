@@ -20,8 +20,8 @@ DATA = Path('/var/lib/archipelago')
 HOST_IP = '8.8.8.8'
 PUBLIC_HOST = 'fresh.archipelago.test'
 IMAGES = {
-    'spry': 'ghcr.io/forgesworn/spry:0.1.0-6b34f06-4',
-    'wildbloom': 'ghcr.io/forgesworn/wildbloom:0.0.1-ee21ed5-5',
+    'spry': 'ghcr.io/forgesworn/spry:0.1.0-a84bede-9',
+    'wildbloom': 'ghcr.io/forgesworn/wildbloom:0.0.1-ee21ed5-6',
     'wildbloom-node': 'ghcr.io/forgesworn/wildbloom-node:0.3.16-5e2a33a-1',
     'kithmoot-node': 'localhost/kithmoot-node:group-headroom-20261110-db34017b49e3',
 }
@@ -138,7 +138,7 @@ def rpc(method, params=None):
 
 def healthy():
     value = rpc('health')
-    return value['status'] == 'ok' and value['crash_recovery_complete'] and value['version'] == '2.1.0-beta.2-dev'
+    return value['status'] == 'ok' and value['crash_recovery_complete'] and value['version'] == '2.1.34-dev'
 
 
 wait(healthy, 'Exact candidate did not become healthy')

@@ -30,7 +30,7 @@ class RuntimePayloadTests(unittest.TestCase):
         (self.dest / 'archipelago-runtime/radio.bin').write_bytes(b'upstream-binary')
 
     def stage(self):
-        module.stage(self.source, self.dest, '2.1.0-beta.2', 'a' * 40, 'b' * 64)
+        module.stage(self.source, self.dest, '2.1.34', 'a' * 40, 'b' * 64)
 
     def test_stages_patched_helpers_and_exact_declaration_preserving_binaries(self):
         self.stage()
