@@ -43,7 +43,16 @@ Release changes that affect packaging:
   each. Our single dashboard bundle carries the x86-64 one, so an arm64 node on it
   refuses any image that declares a signature. Upstream signs a separate arm64
   release (`manifest-arm64.json`, `archipelago-frontend-2.1.34-aarch64.tar.gz`).
-  Not resolved here: it needs a second bundle, or no arm64 backend at this version.
+  Until we build a second bundle from it, `backend-arm64.yml` builds the arm64
+  backend for review but does not publish it.
+- `scripts/first-boot-secrets.sh` is now a file of its own instead of a block
+  inside the ISO recipe. The lite installer's bundle copies it from there.
+
+Changed behaviour:
+
+- An app's `identity.nostr-sign` needs the owner's session, the dashboard's own
+  origin and the dashboard's consent prompt, but no longer a password each time.
+  Generic `identity.sign`, key export and spending still need a fresh password.
 
 ## Port guards out of date in v2.1.34 (archy `f40a28e`)
 
