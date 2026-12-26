@@ -167,6 +167,12 @@ test -s /etc/archipelago/ssl/ca.crt
 # Recursive is safe here: nothing under /opt/archipelago or /var/log/archipelago
 # is mounted into containers (manifests reference /opt only as build contexts).
 chown -R archipelago:archipelago /opt/archipelago /var/log/archipelago
+# As the ISO does last: executable helpers and the image verifier stay
+# root-owned, or the daemon refuses to verify, and so to pull, any signed image.
+# It copies the runtime payload's scripts over them on start, owner included.
+chown root:root /opt/archipelago
+chown -R root:root /opt/archipelago/scripts /opt/archipelago/web-ui/archipelago-runtime/scripts
+chmod -R go-w /opt/archipelago/scripts /opt/archipelago/web-ui/archipelago-runtime/scripts
 
 # Rootless Podman config, as the ISO lays it out: graphroot on the data volume,
 # netavark for container DNS on archy-net. Every path in the unit's
