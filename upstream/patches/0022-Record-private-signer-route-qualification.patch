@@ -1,7 +1,7 @@
-From 7cd8bcebca7c9e482c4db5930fa12a9f4cce1524 Mon Sep 17 00:00:00 2001
+From 3319757227a336d7e655a0d22aa455dcc1f99f07 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 01:56:27 +0000
-Subject: [PATCH 24/32] Record private signer-route qualification
+Subject: [PATCH 22/41] Record private signer-route qualification
 
 ---
  .../evidence/kithmoot-node-host-20261103.json | 79 ++++++++++++++++++-
@@ -102,3 +102,6 @@ index f062560..b861291 100644
 +    "actualSignerBrowserUi": "not exercised; private signer route availability and public denial qualified"
 +  }
  }
+-- 
+2.39.5 (Apple Git-154)
+

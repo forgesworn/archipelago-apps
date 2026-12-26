@@ -1,7 +1,7 @@
-From 3afa18524ae212eb9b1945a95faf7d66dc0308b5 Mon Sep 17 00:00:00 2001
+From 74f2e272998ebc87c1458e4881dcf07fc92a0ef6 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 14:01:01 +0000
-Subject: [PATCH] Read external Wildbloom sales without apply access
+Subject: [PATCH 36/41] Read external Wildbloom sales without apply access
 
 ---
  core/archipelago/src/api/rpc/wildbloom.rs     | 36 +++++++++-
@@ -84,10 +84,10 @@ index 1258741..ecb100d 100644
      fn disk_probe_uses_available_blocks_not_total_minus_used() {
          assert_eq!(disk_values("Filesystem 1024-blocks Used Available Capacity Mounted on\n/dev/a 100 20 70 22% /data\n").unwrap(), (70*1024,100*1024));
 diff --git a/core/archipelago/src/container/prod_orchestrator.rs b/core/archipelago/src/container/prod_orchestrator.rs
-index cd28d39..ca8ba19 100644
+index 0d74f3a..2359e69 100644
 --- a/core/archipelago/src/container/prod_orchestrator.rs
 +++ b/core/archipelago/src/container/prod_orchestrator.rs
-@@ -5538,6 +5538,62 @@ enum HookOutcome {
+@@ -5739,6 +5739,62 @@ enum HookOutcome {
      Unchanged,
  }
  
@@ -150,7 +150,7 @@ index cd28d39..ca8ba19 100644
  // ---------------------------------------------------------------------------
  // Trait impl (Step 4): the shared ContainerOrchestrator surface.
  // This IS the public RPC-facing API; there are no duplicate inherent methods.
-@@ -5940,6 +5996,16 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
+@@ -6145,6 +6201,16 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
          }
      }
  
@@ -168,7 +168,7 @@ index cd28d39..ca8ba19 100644
          let lm = self.loaded("wildbloom-node").await?;
          anyhow::ensure!(
 diff --git a/core/archipelago/src/container/traits.rs b/core/archipelago/src/container/traits.rs
-index 6a6c9b5..6a40314 100644
+index 43c8b4d..1edf5ce 100644
 --- a/core/archipelago/src/container/traits.rs
 +++ b/core/archipelago/src/container/traits.rs
 @@ -74,6 +74,12 @@ pub trait ContainerOrchestrator: Send + Sync {

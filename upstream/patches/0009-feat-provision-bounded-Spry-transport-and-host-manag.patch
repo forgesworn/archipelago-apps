@@ -1,7 +1,7 @@
-From 27fa545bb6b0ab97b8b653f6d1ab571eb3768c00 Mon Sep 17 00:00:00 2001
+From 6588f48df8d26005673b76d67bb35f880d2570d3 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 12:18:07 +0100
-Subject: [PATCH 09/32] feat: provision bounded Spry transport and host-managed
+Subject: [PATCH 09/41] feat: provision bounded Spry transport and host-managed
  TURN TLS
 
 ---
@@ -16,10 +16,10 @@ Subject: [PATCH 09/32] feat: provision bounded Spry transport and host-managed
  create mode 100644 core/archipelago/src/container/spry_network.rs
 
 diff --git a/core/archipelago/src/api/rpc/package/install.rs b/core/archipelago/src/api/rpc/package/install.rs
-index 130bfdf..73525da 100644
+index 8908b08..c6ae12e 100644
 --- a/core/archipelago/src/api/rpc/package/install.rs
 +++ b/core/archipelago/src/api/rpc/package/install.rs
-@@ -1101,6 +1101,9 @@ impl RpcHandler {
+@@ -1149,6 +1149,9 @@ impl RpcHandler {
              repair_nextcloud_permissions().await;
          }
  
@@ -30,10 +30,10 @@ index 130bfdf..73525da 100644
  
          install_log(&format!(
 diff --git a/core/archipelago/src/api/rpc/package/runtime.rs b/core/archipelago/src/api/rpc/package/runtime.rs
-index 51f49c3..9d15be9 100644
+index ff4e0e4..351bd3f 100644
 --- a/core/archipelago/src/api/rpc/package/runtime.rs
 +++ b/core/archipelago/src/api/rpc/package/runtime.rs
-@@ -646,6 +646,12 @@ impl RpcHandler {
+@@ -665,6 +665,12 @@ impl RpcHandler {
              ));
          }
  
@@ -43,9 +43,9 @@ index 51f49c3..9d15be9 100644
 +            }
 +        }
 +
-         // Containers are gone → the app is uninstalled. Remove its state entry
-         // NOW, before the (possibly slow, possibly fallible) volume/data
-         // teardown below, so My Apps updates immediately and a residue failure
+         self.set_uninstall_stage(package_id, "Releasing app resources")
+             .await;
+         // Avoid global Podman volume prune on production nodes: store-wide
 diff --git a/core/archipelago/src/appgate/identity.rs b/core/archipelago/src/appgate/identity.rs
 index 8e70e27..8482d85 100644
 --- a/core/archipelago/src/appgate/identity.rs
@@ -273,10 +273,10 @@ index 776d313..8be2bc7 100644
      async fn host_addresses_excludes_loopback() {
          for addr in host_addresses().await {
 diff --git a/core/archipelago/src/appgate/mod.rs b/core/archipelago/src/appgate/mod.rs
-index 94ed0bf..f7b1768 100644
+index 4714bce..426f798 100644
 --- a/core/archipelago/src/appgate/mod.rs
 +++ b/core/archipelago/src/appgate/mod.rs
-@@ -1599,6 +1599,7 @@ mod tests {
+@@ -1703,6 +1703,7 @@ mod tests {
              declared: true,
              session_passthrough: false,
              auth_enabled: true,
@@ -285,10 +285,10 @@ index 94ed0bf..f7b1768 100644
      }
  
 diff --git a/core/archipelago/src/container/mod.rs b/core/archipelago/src/container/mod.rs
-index eb66e54..439bb28 100644
+index a1caa2b..ea21736 100644
 --- a/core/archipelago/src/container/mod.rs
 +++ b/core/archipelago/src/container/mod.rs
-@@ -21,6 +21,7 @@ pub mod quadlet;
+@@ -22,6 +22,7 @@ pub mod quadlet;
  pub mod registration_pin;
  pub mod registry;
  pub mod secrets;
@@ -405,3 +405,6 @@ index 0000000..9809366
 +        assert_eq!(RULES.len(), 5);
 +    }
 +}
+-- 
+2.39.5 (Apple Git-154)
+

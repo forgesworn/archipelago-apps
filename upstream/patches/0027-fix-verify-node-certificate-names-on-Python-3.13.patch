@@ -1,7 +1,7 @@
-From 047eda0620b92651933871dca038d0fc3b1425ea Mon Sep 17 00:00:00 2001
+From c5a4e381f4ebab3006d7e4cf64e32f83b0a4d2cf Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 09:13:43 +0000
-Subject: [PATCH 29/32] fix: verify node certificate names on Python 3.13
+Subject: [PATCH 27/41] fix: verify node certificate names on Python 3.13
 
 ---
  scripts/kithmoot-node-ingress.py            | 12 ++++---
@@ -94,3 +94,6 @@ index 80ec286..98625ef 100644
 +
  if __name__ == '__main__':
      unittest.main()
+-- 
+2.39.5 (Apple Git-154)
+

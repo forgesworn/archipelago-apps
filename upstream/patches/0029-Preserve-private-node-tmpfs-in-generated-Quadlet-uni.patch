@@ -1,17 +1,17 @@
-From 7521f9a8de8c99153b2f6274babf65f342acbb7d Mon Sep 17 00:00:00 2001
+From 6fe34aa6be62d650d18834226a69d16b22aad2d5 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 10:06:54 +0000
-Subject: [PATCH 31/32] Preserve private node tmpfs in generated Quadlet units
+Subject: [PATCH 29/41] Preserve private node tmpfs in generated Quadlet units
 
 ---
  core/archipelago/src/container/quadlet.rs | 12 ++++++++++++
  1 file changed, 12 insertions(+)
 
 diff --git a/core/archipelago/src/container/quadlet.rs b/core/archipelago/src/container/quadlet.rs
-index fe6dcd0..56360e7 100644
+index 085ecef..f1617a9 100644
 --- a/core/archipelago/src/container/quadlet.rs
 +++ b/core/archipelago/src/container/quadlet.rs
-@@ -2360,6 +2360,18 @@ app:
+@@ -2369,6 +2369,18 @@ app:
          );
      }
  
@@ -30,3 +30,6 @@ index fe6dcd0..56360e7 100644
      #[test]
      fn render_emits_health_directives_when_set() {
          let mut u = QuadletUnit::default();
+-- 
+2.39.5 (Apple Git-154)
+

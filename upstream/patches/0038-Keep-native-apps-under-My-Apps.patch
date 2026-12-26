@@ -1,0 +1,58 @@
+From 3eb4e8f17b86a1ea3d649fd457123e18fba50936 Mon Sep 17 00:00:00 2001
+From: ForgeSworn <ci@invalid>
+Date: Sun, 15 Nov 2026 09:49:54 +0000
+Subject: [PATCH 38/41] Keep native apps under My Apps
+
+---
+ .../src/views/appSession/generatedAppSessionConfig.ts     | 4 ++++
+ neode-ui/src/views/apps/__tests__/appsConfig.test.ts      | 8 ++++++++
+ 2 files changed, 12 insertions(+)
+
+diff --git a/neode-ui/src/views/appSession/generatedAppSessionConfig.ts b/neode-ui/src/views/appSession/generatedAppSessionConfig.ts
+index 348b8ec..7eecbc6 100644
+--- a/neode-ui/src/views/appSession/generatedAppSessionConfig.ts
++++ b/neode-ui/src/views/appSession/generatedAppSessionConfig.ts
+@@ -101,6 +101,7 @@ export const GENERATED_APP_TITLES: Record<string, string> = {
+   "jellyfin": "Jellyfin",
+   "justworks": "Just Works",
+   "kithmoot": "KithMoot",
++  "kithmoot-node": "KithMoot Node",
+   "librequake": "LibreQuake",
+   "listings-relay": "Listings Relay",
+   "llama-server": "Llama Inference Runtime",
+@@ -132,10 +133,13 @@ export const GENERATED_APP_TITLES: Record<string, string> = {
+   "router": "Mesh Router",
+   "routstr": "Routstr Provider",
+   "searxng": "SearXNG",
++  "spry": "Spry",
+   "strfry": "Strfry Nostr Relay",
+   "tailscale": "Tailscale",
+   "uptime-kuma": "Uptime Kuma",
+   "vaultwarden": "Vaultwarden",
++  "wildbloom": "Wildbloom",
++  "wildbloom-node": "Wildbloom Node",
+ }
+ 
+ export const GENERATED_NEW_TAB_APPS = new Set<string>([
+diff --git a/neode-ui/src/views/apps/__tests__/appsConfig.test.ts b/neode-ui/src/views/apps/__tests__/appsConfig.test.ts
+index 0e28ef8..2fc3709 100644
+--- a/neode-ui/src/views/apps/__tests__/appsConfig.test.ts
++++ b/neode-ui/src/views/apps/__tests__/appsConfig.test.ts
+@@ -178,6 +178,14 @@ describe('appsConfig service filtering', () => {
+     expect(filterEntriesForTab([['some-ui-app', uiApp]], 'services', 'all')).toEqual([])
+   })
+ 
++  it.each(['kithmoot-node', 'spry', 'wildbloom', 'wildbloom-node'])('keeps %s in My Apps with a declared UI', (id) => {
++    const pkg = makePkg(id, id, 'other')
++    ;(pkg.manifest as unknown as Record<string, unknown>).interfaces = { main: { ui: 'true' } }
++    expect(isWebsitePackage(id, pkg)).toBe(false)
++    expect(filterEntriesForTab([[id, pkg]], 'apps', 'all')).toEqual([[id, pkg]])
++    expect(filterEntriesForTab([[id, pkg]], 'services', 'all')).toEqual([])
++  })
++
+   it('keeps GitWorkshop in My Apps while installing metadata is minimal', () => {
+     const installing = makePkg('archipelago-source', 'GitWorkshop', 'development')
+     installing.state = PackageState.Installing
+-- 
+2.39.5 (Apple Git-154)
+

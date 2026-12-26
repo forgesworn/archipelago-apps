@@ -1,7 +1,7 @@
-From 8ce5c41bd353a56495a61d0da856f4db6b9ae7a3 Mon Sep 17 00:00:00 2001
+From 84efd9f94198cb06e05b66ade38daea5b277f605 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 04:17:22 +0000
-Subject: [PATCH 26/32] Preserve safe node deletion before first setup
+Subject: [PATCH 24/41] Preserve safe node deletion before first setup
 
 ---
  .../src/container/kithmoot_node.rs            |  5 ++-
@@ -134,3 +134,6 @@ index 4713407..a7a2301 100644
          'actualNginx': True, 'actualGateTlsSource': True, 'actualNativeRelaySource': True,
          'normalCertificateAndHostnameVerification': True, 'privateDashboardBeforeAfter': True,
          'externalDashboardRefusedBeforeAfter': True, 'forgedForwardedSourceRefused': True,
+-- 
+2.39.5 (Apple Git-154)
+

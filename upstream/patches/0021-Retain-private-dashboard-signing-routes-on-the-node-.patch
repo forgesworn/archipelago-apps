@@ -1,7 +1,7 @@
-From 65ce426032824d955a79b9fa2f11d76f16c0ba25 Mon Sep 17 00:00:00 2001
+From 8d557181c93e5ede5050707453b09a8a82900273 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 01:51:10 +0000
-Subject: [PATCH 23/32] Retain private dashboard signing routes on the node
+Subject: [PATCH 21/41] Retain private dashboard signing routes on the node
  hostname
 
 ---
@@ -171,3 +171,6 @@ index f5b3588..80ec286 100644
  
      def test_custom_listener_and_other_vhosts_are_refused(self):
          for text in [site().replace('1.2.3.4:443 ssl;', '1.2.3.4:443 ssl http2;'),
+-- 
+2.39.5 (Apple Git-154)
+

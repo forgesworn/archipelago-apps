@@ -1,0 +1,24 @@
+From 0fd31ef2bd53eb36670ee02daa90ce68dc6190af Mon Sep 17 00:00:00 2001
+From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
+Date: Thu, 12 Nov 2026 16:22:33 +0000
+Subject: [PATCH 32/41] Update beta federation and gated-port test fixtures
+
+---
+ core/archipelago/src/appgate/network_fixture.rs | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/core/archipelago/src/appgate/network_fixture.rs b/core/archipelago/src/appgate/network_fixture.rs
+index adbe224..d02f4c6 100644
+--- a/core/archipelago/src/appgate/network_fixture.rs
++++ b/core/archipelago/src/appgate/network_fixture.rs
+@@ -79,6 +79,7 @@ async fn serve() {
+             declared: true,
+             session_passthrough: false,
+             auth_enabled: true,
++            turn_upstream: None,
+         };
+         *gate.port_map.write().await = crate::appgate::identity::test_port_map(app.clone());
+         let gate = Arc::new(gate);
+-- 
+2.39.5 (Apple Git-154)
+

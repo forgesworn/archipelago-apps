@@ -1,21 +1,21 @@
-From d4b6051c15ca9cf63bcfdac4161d8ce909d466f1 Mon Sep 17 00:00:00 2001
+From 9560aadd927fa9bea230869744fef0058b25783e Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <147930957+TheCryptoDonkey@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 22:05:11 +0100
-Subject: [PATCH 18/32] Complete host-network readiness and Spry orchestrator
+Subject: [PATCH 17/41] Complete host-network readiness and Spry orchestrator
  install
 
 ---
  .../src/api/rpc/package/install.rs            |  3 +
- .../src/container/prod_orchestrator.rs        | 61 ++++++++++++++++---
- 2 files changed, 55 insertions(+), 9 deletions(-)
+ .../src/container/prod_orchestrator.rs        | 63 ++++++++++++++++---
+ 2 files changed, 56 insertions(+), 10 deletions(-)
 
 diff --git a/core/archipelago/src/api/rpc/package/install.rs b/core/archipelago/src/api/rpc/package/install.rs
-index 73525da..4948d3c 100644
+index c6ae12e..69f5462 100644
 --- a/core/archipelago/src/api/rpc/package/install.rs
 +++ b/core/archipelago/src/api/rpc/package/install.rs
-@@ -608,6 +608,9 @@ impl RpcHandler {
+@@ -656,6 +656,9 @@ impl RpcHandler {
                          ensure_host_port_listener(package_id, &container_name, &[]).await?;
-                         crate::api::rpc::package::runtime::reconcile_companions_for(package_id)
+                         crate::api::rpc::package::runtime::reconcile_companions_for(package_id, &self.config.data_dir)
                              .await;
 +                        if package_id == "spry" {
 +                            crate::container::spry_network::install().await?;
@@ -24,10 +24,10 @@ index 73525da..4948d3c 100644
                              "INSTALL ORCH OK: {} (app={}) — container={}",
                              package_id, orchestrator_app_id, container_name
 diff --git a/core/archipelago/src/container/prod_orchestrator.rs b/core/archipelago/src/container/prod_orchestrator.rs
-index 7ce96fd..518b39d 100644
+index 71786e6..75392ee 100644
 --- a/core/archipelago/src/container/prod_orchestrator.rs
 +++ b/core/archipelago/src/container/prod_orchestrator.rs
-@@ -30,6 +30,7 @@ use archipelago_container::{
+@@ -48,6 +48,7 @@ use archipelago_container::{
  };
  use async_trait::async_trait;
  use std::collections::{HashMap, HashSet};
@@ -35,7 +35,7 @@ index 7ce96fd..518b39d 100644
  use std::os::unix::fs::FileTypeExt;
  use std::path::{Path, PathBuf};
  use std::sync::Arc;
-@@ -705,19 +706,31 @@ async fn ensure_running_container_ownership(name: &str) -> bool {
+@@ -664,19 +665,31 @@ async fn ensure_running_container_ownership(name: &str) -> bool {
      repaired
  }
  
@@ -75,7 +75,7 @@ index 7ce96fd..518b39d 100644
      }
  }
  
-@@ -791,6 +804,26 @@ async fn wait_for_manifest_host_ports(
+@@ -786,6 +799,26 @@ async fn wait_for_manifest_host_ports(
      // loop (observed on .228 after netbird's manifest deploy). Default protocol
      // (empty) is tcp.
      let container_name = compute_container_name(manifest);
@@ -99,20 +99,29 @@ index 7ce96fd..518b39d 100644
 +            }
 +        }
 +    }
-     for port in manifest
+     for published in manifest
          .app
          .ports
-@@ -802,7 +835,7 @@ async fn wait_for_manifest_host_ports(
-             ready = async {
-                 match manifest.app.id.as_str() {
+@@ -809,7 +842,7 @@ async fn wait_for_manifest_host_ports(
+                         wait_for_http_host_port(port, "/api/", timeout_secs).await
+                     }
                      "uptime-kuma" => wait_for_http_host_port(port, "/", timeout_secs).await,
 -                    _ => wait_for_host_port(port, timeout_secs).await,
 +                    _ => wait_for_host_port(&addresses, port, timeout_secs).await,
                  }
              } => ready,
              _ = wait_for_user_stop_marker(data_dir, &manifest.app.id, &container_name) => {
-@@ -8284,6 +8317,16 @@ app:
-         assert!(!calls.iter().any(|c| c.starts_with("build_image:")));
+@@ -1158,7 +1191,7 @@ async fn repair_manifest_host_ports_after_stability(
+         // A listener serving the startup page already has working networking.
+         // Let it finish migrating instead of restarting its database work.
+         if let Some(port) = manifest.app.ports.iter().find(|p| p.container == 8096) {
+-            if wait_for_host_port(port.host, 1).await {
++            if wait_for_host_port(&[IpAddr::V4(Ipv4Addr::LOCALHOST)], port.host, 1).await {
+                 return wait_for_manifest_host_ports(
+                     manifest,
+                     host_port_wait_timeout_secs(manifest),
+@@ -8776,6 +8809,16 @@ app:
+         }
      }
  
 +    #[tokio::test]
@@ -128,3 +137,6 @@ index 7ce96fd..518b39d 100644
      #[tokio::test]
      async fn host_port_wait_aborts_on_user_stop_marker() {
          // A stop the user requests mid-wait must break the (up to 420s)
+-- 
+2.39.5 (Apple Git-154)
+

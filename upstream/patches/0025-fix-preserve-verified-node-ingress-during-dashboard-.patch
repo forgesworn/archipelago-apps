@@ -1,7 +1,7 @@
-From ebb54bbcff7f3c71266d6fcc2224121d3ed795da Mon Sep 17 00:00:00 2001
+From 74dba61d459a657abc0e0140ca61498584a736da Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 08:02:49 +0000
-Subject: [PATCH 27/32] fix: preserve verified node ingress during dashboard
+Subject: [PATCH 25/41] fix: preserve verified node ingress during dashboard
  maintenance
 
 ---
@@ -109,3 +109,6 @@ index 37aa059..4e2df7d 100644
      def test_active_site_copy_and_symlink_target_are_resolved(self):
          for symlink in [False, True]:
              with self.subTest(symlink=symlink), tempfile.TemporaryDirectory() as tmp:
+-- 
+2.39.5 (Apple Git-154)
+

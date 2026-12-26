@@ -1,7 +1,7 @@
-From 80eef4baf238efd09373da905b1400ad89e37669 Mon Sep 17 00:00:00 2001
+From e7ac7642bfd5750f21c5f67d94daa45ffd8979ad Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 02:42:09 +0000
-Subject: [PATCH 25/32] Qualify private node controller against host ingress
+Subject: [PATCH 23/41] Qualify private node controller against host ingress
 
 ---
  scripts/qualification/kithmoot-node-nginx.py | 19 +++++++++++++++++--
@@ -52,3 +52,6 @@ index 7954dc2..4713407 100644
      ingress.restore(ingress.journal_read())
      assert source.read_bytes() == original and not ingress.STREAM.exists() and not ingress.PUBLIC.exists()
      assert request('archy.local')[0] == 200 and request('archy.local', source='1.2.3.5')[0] == 404
+-- 
+2.39.5 (Apple Git-154)
+

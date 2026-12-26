@@ -1,7 +1,7 @@
-From 8c4a2c39110b616eef64a37dbfb509b25941dedd Mon Sep 17 00:00:00 2001
+From d99bf47506a13eed6e4231699c3b48d4a96b620e Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 09:08:39 +0000
-Subject: [PATCH] fix: accept reviewed beta dashboard additions
+Subject: [PATCH 35/41] fix: accept reviewed beta dashboard additions
 
 ---
  scripts/kithmoot-node-ingress.py            | 47 +++++++++++++--
@@ -9,7 +9,7 @@ Subject: [PATCH] fix: accept reviewed beta dashboard additions
  2 files changed, 106 insertions(+), 6 deletions(-)
 
 diff --git a/scripts/kithmoot-node-ingress.py b/scripts/kithmoot-node-ingress.py
-index 2722baa84bec409b6c37704c69c7a51ad61f0831..f0978420f21a09c26fc3e2cbb3f0ec39f51683c0 100644
+index 2722baa..f097842 100644
 --- a/scripts/kithmoot-node-ingress.py
 +++ b/scripts/kithmoot-node-ingress.py
 @@ -6,6 +6,8 @@ No app receives the host key. Only the exact node API and TURN alias are public;
@@ -109,7 +109,7 @@ index 2722baa84bec409b6c37704c69c7a51ad61f0831..f0978420f21a09c26fc3e2cbb3f0ec39
                  raise ValueError('Host ingress recovery is pending')
          print(json.dumps({'v': 1, 'ready': True, 'operation': args.command}))
 diff --git a/scripts/tests/test_kithmoot_node_ingress.py b/scripts/tests/test_kithmoot_node_ingress.py
-index 98625ef5efb6be8a98b79da60fa5a13dc2a52293..7d261237e96d81538a76ad6910379891e26cf616 100644
+index 98625ef..7d26123 100644
 --- a/scripts/tests/test_kithmoot_node_ingress.py
 +++ b/scripts/tests/test_kithmoot_node_ingress.py
 @@ -70,6 +70,71 @@ class HostIngress(unittest.TestCase):

@@ -1,7 +1,7 @@
-From 4d409cdbd3e8b8546845eee9078b76ea7a1d2ed3 Mon Sep 17 00:00:00 2001
+From 9bb9cdf31fb3235b1a3914055a218e9d88305afc Mon Sep 17 00:00:00 2001
 From: archipelago-apps <ci@invalid>
 Date: Fri, 9 Oct 2026 16:02:45 +0100
-Subject: [PATCH 05/32] fix: make public seller contact optional
+Subject: [PATCH 05/41] fix: make public seller contact optional
 
 ---
  core/archipelago/src/settings/wildbloom_storage.rs           | 2 +-
@@ -53,3 +53,6 @@ index 0841b77..e92571a 100644
      expect(button(w, 'Review and apply').attributes('disabled')).toBeDefined()
      expect(rpc.mock.calls.map(([o]) => o.method)).toEqual(['wildbloom.storage.get'])
    })
+-- 
+2.39.5 (Apple Git-154)
+

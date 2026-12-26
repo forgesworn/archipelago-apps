@@ -1,7 +1,7 @@
-From ac02d9aab9c040eda3f926f2e6dd5140ab708bef Mon Sep 17 00:00:00 2001
+From 89be968e27b93e06aabe33ce167a56970f86819a Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 01:26:20 +0000
-Subject: [PATCH 21/32] Prepare private node host ingress and guarded app
+Subject: [PATCH 19/41] Prepare private node host ingress and guarded app
  lifecycle
 
 ---
@@ -27,7 +27,7 @@ Subject: [PATCH 21/32] Prepare private node host ingress and guarded app
  scripts/setup-node-ca.sh                      |   8 +
  scripts/test-backend-isolated.sh              |  37 +-
  scripts/tests/test_kithmoot_node_ingress.py   |  68 +++
- 22 files changed, 1795 insertions(+), 91 deletions(-)
+ 22 files changed, 1790 insertions(+), 96 deletions(-)
  create mode 100644 core/archipelago/src/appgate/testdata/public-turn.crt
  create mode 100644 core/archipelago/src/container/kithmoot_node.rs
  create mode 100644 core/container/src/node_host.rs
@@ -40,10 +40,10 @@ Subject: [PATCH 21/32] Prepare private node host ingress and guarded app
  create mode 100644 scripts/tests/test_kithmoot_node_ingress.py
 
 diff --git a/core/Cargo.lock b/core/Cargo.lock
-index bf364ed..998b3e8 100644
+index e51ebaa..003386b 100644
 --- a/core/Cargo.lock
 +++ b/core/Cargo.lock
-@@ -200,6 +200,19 @@ dependencies = [
+@@ -202,6 +202,19 @@ dependencies = [
   "uuid",
  ]
  
@@ -83,10 +83,10 @@ index 9256e5b..a9a649b 100644
 +[profile.test.package.archipelago-node-ingress-tests]
 +opt-level = 0
 diff --git a/core/archipelago/src/api/rpc/package/install.rs b/core/archipelago/src/api/rpc/package/install.rs
-index 2ac3edc..972b6f2 100644
+index 4a774e7..3c050e9 100644
 --- a/core/archipelago/src/api/rpc/package/install.rs
 +++ b/core/archipelago/src/api/rpc/package/install.rs
-@@ -325,6 +325,10 @@ impl RpcHandler {
+@@ -324,6 +324,10 @@ impl RpcHandler {
          lifecycle_guard.require_clear()?;
          lifecycle_guard.require_unheld(&super::config::all_container_names(package_id))?;
  
@@ -97,7 +97,7 @@ index 2ac3edc..972b6f2 100644
          let docker_image = params
              .get("dockerImage")
              .and_then(|v| v.as_str())
-@@ -611,6 +615,9 @@ impl RpcHandler {
+@@ -659,6 +663,9 @@ impl RpcHandler {
                          if package_id == "spry" {
                              crate::container::spry_network::install().await?;
                          }
@@ -107,7 +107,7 @@ index 2ac3edc..972b6f2 100644
                          install_log(&format!(
                              "INSTALL ORCH OK: {} (app={}) — container={}",
                              package_id, orchestrator_app_id, container_name
-@@ -1108,6 +1115,9 @@ impl RpcHandler {
+@@ -1156,6 +1163,9 @@ impl RpcHandler {
              crate::container::spry_network::install().await?;
          }
          ensure_host_port_listener(package_id, container_name, &ports).await?;
@@ -118,12 +118,12 @@ index 2ac3edc..972b6f2 100644
          install_log(&format!(
              "INSTALL OK: {} (container: {})",
 diff --git a/core/archipelago/src/api/rpc/package/runtime.rs b/core/archipelago/src/api/rpc/package/runtime.rs
-index d1e6da0..846ceec 100644
+index f5c7774..56588ba 100644
 --- a/core/archipelago/src/api/rpc/package/runtime.rs
 +++ b/core/archipelago/src/api/rpc/package/runtime.rs
-@@ -524,6 +524,15 @@ impl RpcHandler {
-             .and_then(|v| v.as_bool())
-             .unwrap_or(false);
+@@ -543,6 +543,15 @@ impl RpcHandler {
+         self.set_uninstall_stage(package_id, "Stopping app services")
+             .await;
  
 +        if package_id == "kithmoot-node" && !preserve_data {
 +            // The local acknowledgement freezes enrolment durably. Checking
@@ -755,10 +755,10 @@ index 0000000..e87d48c
 +    Ok(())
 +}
 diff --git a/core/archipelago/src/container/mod.rs b/core/archipelago/src/container/mod.rs
-index 439bb28..f2cd014 100644
+index ea21736..fe4d54d 100644
 --- a/core/archipelago/src/container/mod.rs
 +++ b/core/archipelago/src/container/mod.rs
-@@ -13,6 +13,7 @@ pub mod hooks;
+@@ -14,6 +14,7 @@ pub mod hooks;
  pub mod image_policy;
  pub mod image_versions;
  pub mod lnd;
@@ -767,10 +767,10 @@ index 439bb28..f2cd014 100644
  pub mod node_catalog;
  pub mod npm;
 diff --git a/core/archipelago/src/main.rs b/core/archipelago/src/main.rs
-index dfa3e47..bfe5593 100644
+index 9b50292..4fcee94 100644
 --- a/core/archipelago/src/main.rs
 +++ b/core/archipelago/src/main.rs
-@@ -375,6 +375,8 @@ async fn run(c01_application: Option<c01_launcher::ApplicationLaunch>) -> Result
+@@ -405,6 +405,8 @@ async fn run(c01_application: Option<c01_launcher::ApplicationLaunch>) -> Result
              }
          });
      }
@@ -780,10 +780,10 @@ index dfa3e47..bfe5593 100644
  
      // Load user transport preferences so peer-to-peer call sites can
 diff --git a/core/container/src/lib.rs b/core/container/src/lib.rs
-index e0eead6..69f3c77 100644
+index ee7aacc..79025bc 100644
 --- a/core/container/src/lib.rs
 +++ b/core/container/src/lib.rs
-@@ -3,6 +3,7 @@ pub mod health_monitor;
+@@ -4,6 +4,7 @@ pub mod health_monitor;
  mod image_identity;
  pub mod image_verify;
  pub mod manifest;
@@ -2127,13 +2127,13 @@ index f24e9af..f6924ce 100755
    addrs="$(ip -o -4 addr show scope global 2>/dev/null | awk '{print $4}' | cut -d/ -f1 \
      | grep -vE '^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.' | sort -u)"
 diff --git a/scripts/test-backend-isolated.sh b/scripts/test-backend-isolated.sh
-index 132cba0..2c895e3 100755
+index 2a75f52..31b143a 100755
 --- a/scripts/test-backend-isolated.sh
 +++ b/scripts/test-backend-isolated.sh
-@@ -29,26 +29,32 @@ fi
- case "${ARCHY_TEST_PACKAGE:-archipelago}" in
+@@ -30,26 +30,32 @@ case "${ARCHY_TEST_PACKAGE:-archipelago}" in
    archipelago) test_target=(-p archipelago --bin archipelago) ;;
    archipelago-publishing-tests) test_target=(-p archipelago-publishing-tests --lib) ;;
+   archipelago-openwrt) test_target=(-p archipelago-openwrt --lib) ;;
 +  archipelago-node-ingress-tests) test_target=(-p archipelago-node-ingress-tests --lib) ;;
    archipelago-container) test_target=(-p archipelago-container --lib) ;;
    archipelago-security) test_target=(-p archipelago-security --lib) ;;
@@ -2169,36 +2169,41 @@ index 132cba0..2c895e3 100755
      --volume "$cargo_home:/cargo-home:rw,Z" \
      --volume "$REPO:/workspace:rw,Z" --volume "$artifacts:/artifacts:rw,Z" \
      --workdir /workspace \
-@@ -57,7 +63,18 @@ if [[ ${ARCHY_TEST_ISOLATOR:-systemd} == podman ]]; then
+@@ -58,17 +64,18 @@ if [[ ${ARCHY_TEST_ISOLATOR:-systemd} == podman ]]; then
        --locked --no-run --message-format=json \
        --config 'profile.test.package.archipelago.opt-level=0' \
        --config 'profile.test.package.archipelago.debug=0' \
--      >"$artifacts/metadata"
+-      >"$artifacts/metadata" || {
 +      --config 'profile.test.package.archipelago.codegen-units=256' \
 +      >"$artifacts/metadata"; then
-+    python3 - "$artifacts/metadata" <<'PYDIAG'
+     python3 - "$artifacts/metadata" <<'PYDIAG'
+-import json, sys
 +import json,sys
-+for line in open(sys.argv[1]):
+ for line in open(sys.argv[1]):
+- try: item = json.loads(line)
 + try: item=json.loads(line)
-+ except json.JSONDecodeError: continue
+  except json.JSONDecodeError: continue
+- if item.get('reason') == 'compiler-message':
+-  print(item.get('message', {}).get('rendered', ''), file=sys.stderr, end='')
 + rendered=item.get('message',{}).get('rendered') if item.get('reason')=='compiler-message' else None
 + if rendered: print(rendered,file=sys.stderr,end='')
-+PYDIAG
-+    exit 1
+ PYDIAG
+     exit 1
+-  }
 +  fi
  
    executable=$(python3 - "$artifacts/metadata" <<'PY'
  import json,sys
-@@ -76,7 +93,7 @@ PY
-     *) echo 'Compiled test executable escaped the workspace' >&2; exit 1 ;;
+@@ -88,7 +95,7 @@ PY
    esac
  
+   # The media fixture reserves 1 GiB plus the 512 MiB storage floor.
 -  podman run --rm \
 +  "$engine" run --rm \
      --cpus="${ARCHY_TEST_CPUS:-4}" --memory="${ARCHY_TEST_MEMORY:-4g}" --pids-limit=1024 \
-     --cap-drop=all --cap-add=chown --cap-add=fowner --cap-add=setuid --cap-add=setgid \
+     --cap-drop=all --cap-add=chown --cap-add=dac_override --cap-add=fowner --cap-add=setuid --cap-add=setgid --cap-add=kill \
      --security-opt=no-new-privileges --read-only \
-@@ -93,7 +110,7 @@ PY
+@@ -105,7 +112,7 @@ PY
  fi
  
  [[ ${ARCHY_TEST_ISOLATOR:-systemd} == systemd ]] || {
@@ -2207,7 +2212,7 @@ index 132cba0..2c895e3 100755
    exit 2
  }
  # Fresh tmpfs mounts isolate both data and free-space accounting. PrivateTmp=yes
-@@ -123,7 +140,7 @@ sudo -n true || { echo 'Isolated backend tests require noninteractive sudo for s
+@@ -136,7 +143,7 @@ sudo -n true || { echo 'Isolated backend tests require noninteractive sudo for s
  metadata=$(mktemp)
  trap 'rm -f "$metadata"' EXIT
  if ! cargo test --manifest-path "$REPO/core/Cargo.toml" "${test_target[@]}" \
@@ -2290,3 +2295,6 @@ index 0000000..f5b3588
 +
 +if __name__ == '__main__':
 +    unittest.main()
+-- 
+2.39.5 (Apple Git-154)
+

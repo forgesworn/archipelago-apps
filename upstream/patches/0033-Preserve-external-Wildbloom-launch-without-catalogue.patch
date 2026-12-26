@@ -1,21 +1,21 @@
-From 35f8c4ae45c345b0b7d380db27f509c2197cb42f Mon Sep 17 00:00:00 2001
+From d5b60f420f4c2456287288e482db75bed2c9802a Mon Sep 17 00:00:00 2001
 From: ForgeSworn <ci@invalid>
 Date: Fri, 13 Nov 2026 11:04:00 +0000
-Subject: [PATCH 35/36] Preserve external Wildbloom launch without catalogue
+Subject: [PATCH 33/41] Preserve external Wildbloom launch without catalogue
 
 ---
- neode-ui/src/views/appSession/__tests__/appSessionConfig.test.ts | 9 +++++++++
- neode-ui/src/views/appSession/appSessionConfig.ts                | 2 ++
+ .../views/appSession/__tests__/appSessionConfig.test.ts  | 9 +++++++++
+ neode-ui/src/views/appSession/appSessionConfig.ts        | 2 ++
  2 files changed, 11 insertions(+)
 
 diff --git a/neode-ui/src/views/appSession/__tests__/appSessionConfig.test.ts b/neode-ui/src/views/appSession/__tests__/appSessionConfig.test.ts
-index b5798bd..3337353 100644
+index 6b5db8d..ec5de5d 100644
 --- a/neode-ui/src/views/appSession/__tests__/appSessionConfig.test.ts
 +++ b/neode-ui/src/views/appSession/__tests__/appSessionConfig.test.ts
-@@ -181,4 +181,13 @@ describe('appSessionConfig', () => {
-     expect(resolveAppUrl('archipelago-source', '/search'))
-       .toBe('/app/archipelago-source/search')
+@@ -192,4 +192,13 @@ describe('appSessionConfig', () => {
+     expect(resolveAppUrl('archipelago-source', '/search')).toBe('http://[fd79:1aa::1]:8337/app/archipelago-source/search')
    })
+ 
 +
 +  it('launches externally managed Wildbloom without runtime or signed catalogue data', () => {
 +    stubLocation({ hostname: '192.0.2.10', protocol: 'http:' })
@@ -27,7 +27,7 @@ index b5798bd..3337353 100644
 +  })
  })
 diff --git a/neode-ui/src/views/appSession/appSessionConfig.ts b/neode-ui/src/views/appSession/appSessionConfig.ts
-index e2043a0..4e4ee1b 100644
+index 1a830a5..f098fc2 100644
 --- a/neode-ui/src/views/appSession/appSessionConfig.ts
 +++ b/neode-ui/src/views/appSession/appSessionConfig.ts
 @@ -52,6 +52,7 @@ export const APP_PORTS: Record<string, number> = {
@@ -38,7 +38,8 @@ index e2043a0..4e4ee1b 100644
    'endurain':      8080,
  }
  
-@@ -82,5 +83,6 @@ const PRE_CATALOG_GATED_PORTS: Partial<Record<string, number>> = {
+@@ -82,6 +83,7 @@ export const HTTPS_PROXY_PATHS: Record<string, string> = {
+ const PRE_CATALOG_GATED_PORTS: Partial<Record<string, number>> = {
    'archipelago-source': 8337,
    'blossom': GENERATED_APP_PORTS.blossom,
 +  'wildbloom': 3743,
@@ -46,5 +47,5 @@ index e2043a0..4e4ee1b 100644
  
  export function appPortIsGateFronted(appId: string, port: number | string, reportedAuth?: string | null): boolean {
 -- 
-2.52.0
+2.39.5 (Apple Git-154)
 

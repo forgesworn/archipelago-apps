@@ -1,7 +1,7 @@
-From 0958901340649507bd9be530a6d1c913dc3e17f1 Mon Sep 17 00:00:00 2001
+From ab0615e8364cab8ddfb8e3e71be7f58c607329ce Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Sat, 14 Nov 2026 16:41:57 +0000
-Subject: [PATCH] Read legacy Wildbloom refund receipts
+Subject: [PATCH 37/41] Read legacy Wildbloom refund receipts
 
 ---
  .../src/settings/wildbloom_sales.rs           | 46 +++++++++++++++----

@@ -1,11 +1,11 @@
-From 36d4a58e956e4a2c9c8de670f479860d17c2a2f1 Mon Sep 17 00:00:00 2001
+From 4eea4c7d8faf41f5ef4260bd336874af6ea7470f Mon Sep 17 00:00:00 2001
 From: ForgeSworn <ci@invalid>
 Date: Fri, 13 Nov 2026 11:16:00 +0000
-Subject: [PATCH 36/36] Restore reviewed ingress for external Wildbloom apps
+Subject: [PATCH 34/41] Restore reviewed ingress for external Wildbloom apps
 
 ---
- core/archipelago/src/appgate/identity.rs | 173 +++++++++++++++++++++++
- 1 file changed, 173 insertions(+)
+ core/archipelago/src/appgate/identity.rs | 162 +++++++++++++++++++++++
+ 1 file changed, 162 insertions(+)
 
 diff --git a/core/archipelago/src/appgate/identity.rs b/core/archipelago/src/appgate/identity.rs
 index ef1ef03..00e4e81 100644
@@ -195,5 +195,5 @@ index ef1ef03..00e4e81 100644
          AppManifest::parse(yaml).expect("test manifest must parse")
      }
 -- 
-2.52.0
+2.39.5 (Apple Git-154)
 

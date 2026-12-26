@@ -1,7 +1,7 @@
-From 3c7dffa67a08eccbd52ef309a8ea86a43d2461f1 Mon Sep 17 00:00:00 2001
+From 68e2180bc94aa901f1d4c3c116d1cac0070c2ae4 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 08:49:37 +0000
-Subject: [PATCH 28/32] fix: run node host operations outside the service
+Subject: [PATCH 26/41] fix: run node host operations outside the service
  sandbox
 
 ---
@@ -75,3 +75,6 @@ index a713bed..d2afa02 100644
      )
      .await
      .map_err(|_| anyhow!("Node host ingress timed out; preserve its recovery journal"))??;
+-- 
+2.39.5 (Apple Git-154)
+

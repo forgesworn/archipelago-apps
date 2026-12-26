@@ -1,0 +1,146 @@
+From 6346d774a238422ecffab891476957c94978deff Mon Sep 17 00:00:00 2001
+From: ForgeSworn <ci@invalid>
+Date: Sun, 15 Nov 2026 12:07:57 +0000
+Subject: [PATCH 39/41] Require a chosen identity for native Nostr apps
+
+---
+ .../__tests__/useAppIdentity.test.ts          | 25 +++++++++++++++++++
+ .../__tests__/useNostrBridge.test.ts          | 19 ++++++++++++++
+ .../src/views/appSession/useAppIdentity.ts    | 14 ++++++++++-
+ .../src/views/appSession/useNostrBridge.ts    |  3 ++-
+ 4 files changed, 59 insertions(+), 2 deletions(-)
+
+diff --git a/neode-ui/src/views/appSession/__tests__/useAppIdentity.test.ts b/neode-ui/src/views/appSession/__tests__/useAppIdentity.test.ts
+index 0dd5fd2..1af1939 100644
+--- a/neode-ui/src/views/appSession/__tests__/useAppIdentity.test.ts
++++ b/neode-ui/src/views/appSession/__tests__/useAppIdentity.test.ts
+@@ -82,6 +82,31 @@ describe('useAppIdentity explicit identity selection', () => {
+     expect(rpcClient.call).not.toHaveBeenCalled()
+   })
+ 
++  it.each(['wildbloom', 'wildbloom-node', 'spry', 'kithmoot-node'])('offers %s the picker on first launch and sends only the chosen public key', async app => {
++    vi.clearAllMocks()
++    const postMessage = vi.fn()
++    const frame = ref({ src: 'https://node.example:3744/', contentWindow: { postMessage } } as unknown as HTMLIFrameElement)
++    const showPicker = ref(false)
++    const identity = useAppIdentity(ref(app), frame, showPicker)
++    const selected = { ...alice, nostr_pubkey: 'a'.repeat(64), origin: 'linked' as const }
++
++    identity.onIframeLoadIdentity()
++    expect(showPicker.value).toBe(true)
++    expect(postMessage).not.toHaveBeenCalled()
++    identity.onIdentitySelected(selected)
++    const handoff = [{
++      type: 'archipelago:identity', nostr_pubkey: selected.nostr_pubkey, display_name: selected.name,
++    }, 'https://node.example:3744']
++    await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(...handoff))
++
++    postMessage.mockClear()
++    showPicker.value = false
++    identity.onIframeLoadIdentity()
++    await vi.waitFor(() => expect(postMessage).toHaveBeenCalledWith(...handoff))
++    expect(showPicker.value).toBe(false)
++    expect(rpcClient.call).not.toHaveBeenCalled()
++  })
++
+   it('does not send an identity or request a proof for an unrelated app', async () => {
+     const postMessage = vi.fn()
+     const frame = ref({ src: 'https://node.example:9000/', contentWindow: { postMessage } } as unknown as HTMLIFrameElement)
+diff --git a/neode-ui/src/views/appSession/__tests__/useNostrBridge.test.ts b/neode-ui/src/views/appSession/__tests__/useNostrBridge.test.ts
+index cf21cf5..e401063 100644
+--- a/neode-ui/src/views/appSession/__tests__/useNostrBridge.test.ts
++++ b/neode-ui/src/views/appSession/__tests__/useNostrBridge.test.ts
+@@ -1,6 +1,7 @@
+ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
+ import { rpcClient } from '@/api/rpc-client'
+ import { isAppHttpLogin, useNostrBridge } from '../useNostrBridge'
++import { consentKey, rememberConsent } from '../nostrConsent'
+ 
+ vi.mock('@/api/rpc-client', () => ({ rpcClient: { call: vi.fn() } }))
+ 
+@@ -95,6 +96,24 @@ describe('useNostrBridge consent presentation', () => {
+     expect(bridge.showConsent.value).toBe(false)
+   })
+ 
++  it('requires a selected identity instead of falling back to Spry node signing', async () => {
++    vi.clearAllMocks()
++    const source = { postMessage: vi.fn() } as unknown as Window
++    const bridge = useNostrBridge(() => null, {
++      appId: () => 'spry', appName: () => 'Spry',
++      appUrl: () => 'https://node.test:3744/', frameWindow: () => source,
++    })
++    rememberConsent(consentKey('https://node.test:3744', 'spry', 'node-default', 'signEvent'))
++    await bridge.handleNostrRequest({
++      data: { type: 'nostr-request', id: 'spry-sign', method: 'signEvent', params: { event: { kind: 27235, content: '' } } },
++      source, origin: 'https://node.test:3744',
++    } as MessageEvent)
++    expect(rpcClient.call).not.toHaveBeenCalled()
++    expect(source.postMessage).toHaveBeenCalledWith(expect.objectContaining({
++      type: 'nostr-response', id: 'spry-sign', error: 'Choose an identity before signing',
++    }), 'https://node.test:3744')
++  })
++
+   it('accepts only the exact opaque same-origin frame and replies with wildcard target', async () => {
+     const source = { postMessage: vi.fn() } as unknown as Window
+     const other = { postMessage: vi.fn() } as unknown as Window
+diff --git a/neode-ui/src/views/appSession/useAppIdentity.ts b/neode-ui/src/views/appSession/useAppIdentity.ts
+index b184124..c8ab8cd 100644
+--- a/neode-ui/src/views/appSession/useAppIdentity.ts
++++ b/neode-ui/src/views/appSession/useAppIdentity.ts
+@@ -22,11 +22,23 @@ function isIdentityAwareApp(id: string): boolean {
+   return id === 'indeedhub' || id === 'nostrudel' || id === 'archipelago-source'
+ }
+ 
++// Native apps tied to an operator identity. They offer the picker on first
++// launch and never act as the node's own key.
++function isNativeIdentityApp(id: string): boolean {
++  return id === 'wildbloom' || id === 'wildbloom-node' || id === 'spry' || id === 'kithmoot-node'
++}
++
++/** Apps that sign as a chosen identity, so signing must not fall back to the node key. */
++export function appSupportsIdentitySelection(id: string): boolean {
++  return isIdentityAwareApp(id) || isNativeIdentityApp(id)
++}
++
+ // These apps use the copied NIP-07 provider. Its explicit picker request needs
+ // only the selected public key; the server's signed app-login proof is reserved
+ // for the identity-aware apps above. Keep their launch-time picker policy apart.
+ function usesCopiedNostrProvider(id: string): boolean {
+   return id === 'blossom' || id === 'gashboard' || id === 'podsteadr' || id === 'kithmoot' || id === 'allod'
++    || isNativeIdentityApp(id)
+ }
+ 
+ export function useAppIdentity(
+@@ -95,7 +107,7 @@ export function useAppIdentity(
+     // demo account (see docker/indee-demo-signin.js). Real-node behavior is
+     // untouched (IS_DEMO is compile-time false there).
+     if (IS_DEMO) return
+-    if (isIdentityAwareApp(appId.value)) {
++    if (appSupportsIdentitySelection(appId.value)) {
+       const stored = getStoredIdentity()
+       if (stored) sendIdentity(stored)
+       // IndeeHub owns a full-screen launch intro. Its app explicitly requests
+diff --git a/neode-ui/src/views/appSession/useNostrBridge.ts b/neode-ui/src/views/appSession/useNostrBridge.ts
+index 1f65e08..6b41097 100644
+--- a/neode-ui/src/views/appSession/useNostrBridge.ts
++++ b/neode-ui/src/views/appSession/useNostrBridge.ts
+@@ -2,7 +2,7 @@
+ 
+ import { ref } from 'vue'
+ import { rpcClient } from '@/api/rpc-client'
+-import type { SelectedIdentity } from './useAppIdentity'
++import { appSupportsIdentitySelection, type SelectedIdentity } from './useAppIdentity'
+ import {
+   consentKey,
+   hasRememberedConsent,
+@@ -218,6 +218,7 @@ export function useNostrBridge(
+           result = res.nostr_pubkey
+         }
+       } else if (method === 'signEvent') {
++        if (!identityId && appSupportsIdentitySelection(requestedApp)) throw new Error('Choose an identity before signing')
+         result = identityId
+           ? await rpcClient.call<unknown>(isAppHttpLogin(requestedApp, options.appUrl(), storedIdentity?.nostr_pubkey, params.event)
+             ? { method: 'identity.app-http-auth', params: { id: identityId, app_id: requestedApp, event: params.event } }
+-- 
+2.39.5 (Apple Git-154)
+

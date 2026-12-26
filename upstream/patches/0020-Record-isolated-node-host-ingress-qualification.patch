@@ -1,7 +1,7 @@
-From 3b0105e823320961e4a59561875c52b114b0f43d Mon Sep 17 00:00:00 2001
+From 3ebee0ce969b8154d868c260642856549c514378 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <TheCryptoDonkey@users.noreply.github.com>
 Date: Tue, 3 Nov 2026 01:33:26 +0000
-Subject: [PATCH 22/32] Record isolated node host ingress qualification
+Subject: [PATCH 20/41] Record isolated node host ingress qualification
 
 ---
  .../evidence/kithmoot-node-host-20261103.json | 107 ++++++++++++++++++
@@ -121,3 +121,6 @@ index 0000000..f062560
 +    "Private Shelter publication and complete signed distribution/licence gates remain pending"
 +  ]
 +}
+-- 
+2.39.5 (Apple Git-154)
+
