@@ -23,18 +23,12 @@ still marks 2.1.34 as "in qualification".
 
 ## Must be settled before merge
 
-1. **Wildbloom's image does not build at the pinned commit.** The new signing
-   provider needs image `0.0.1-ee21ed5-6`, but the build's `npm audit` step now
-   rejects dependencies pinned at `ee21ed5`. Wildbloom `cf5b86b` passes the audit
-   and this repository's full smoke test. Wildbloom's current `main` (`82c8a63`)
-   passes the audit but fails the smoke test, which looks for wording since
-   removed from the page. `WILDBLOOM_REF` is unchanged in this candidate.
-2. **arm64 nodes need their own dashboard bundle.** v2.1.34 checks a
-   native image verifier shipped in the bundle, with a different file for each
-   architecture. We build one bundle, from the x86-64 release, so an arm64 node
-   using it would refuse every app image that declares a signature. Upstream
-   publishes a signed arm64 release with its own bundle. Either build a second
-   bundle from that, or hold the arm64 backend at this version.
+**arm64 nodes need their own dashboard bundle.** v2.1.34 checks a
+native image verifier shipped in the bundle, with a different file for each
+architecture. We build one bundle, from the x86-64 release, so an arm64 node
+using it would refuse every app image that declares a signature. Upstream
+publishes a signed arm64 release with its own bundle. Either build a second
+bundle from that, or hold the arm64 backend at this version.
 
 ## What we change on screen
 
@@ -109,6 +103,8 @@ All run locally on 26 December 2026; CI has not run on this branch.
 - The real signing provider, in Chromium against the candidate dashboard with a mock
   backend: Wildbloom and Spry each receive the chosen key, sign with that identity
   only, and sign nothing after Cancel. Neither asks for a proof from the node's key.
+- Wildbloom's image builds on arm64 at `cf5b86b`, passes its `npm audit` step and
+  passes this repository's smoke test. The previous pin, `ee21ed5`, fails the audit.
 - Spry's image builds on arm64, contains no Node runtime, and its relay passes 42
   socket tests.
 - Node ingress: 22 pass. Python release, ingress and dashboard-guard tests pass.

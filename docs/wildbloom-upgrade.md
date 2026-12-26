@@ -182,6 +182,13 @@ package smoke check; a phone-to-Drop transfer through an installed node has not
 been tried. The Wildbloom Node image, storage volume, identities and signer
 provider are unchanged.
 
+Browser image `0.0.1-cf5b86b-6` moves to Wildbloom `cf5b86b`, because the image
+build's `npm audit` step rejects dependencies pinned at `ee21ed5`. It brings
+dependency updates and an option to store, and download again, a file that another
+app has already encrypted. It also carries the NIP-07 provider from Archipelago
+`v2.1.34`. Later Wildbloom commits replace wording that the package smoke test
+checks for, so moving further needs that test updated.
+
 Dashboard-managed sales on the new Node require backend
 `backend-v1.9.0-alpha-p9`; frontend p8 remains compatible. The backend and
 private payment-recovery helper accept the exact old and new package tags,

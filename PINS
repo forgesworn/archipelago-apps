@@ -15,7 +15,7 @@ FRONTEND_SHA256=8aecc7a42a8bee524bfffc4c8878cc5c97fe964fef10dc107c873bb648f7ec35
 # published; a build then fails rather than mixing in another release's files.
 FRONTEND_FALLBACK_URL=
 FRONTEND_FALLBACK_SHA256=
-WILDBLOOM_REF=ee21ed5b2590c729e98ca596914640b2dab47089
+WILDBLOOM_REF=cf5b86b36f697bf84d06a73f562a07145a578665
 WILDBLOOM_NODE_REF=5e2a33aaf24f003c124f0f5480de69ea16cce30c
 # Packaging revisions: bump when the image changes without an upstream pin change.
 # The node never re-pulls an existing tag, so every image change needs a new tag.
