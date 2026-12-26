@@ -1,31 +1,34 @@
 # Pinned inputs. Sourced by scripts and CI. Change deliberately, one pin per commit.
 ARCHY_REPO=https://source.archipelago-foundation.org/lfg2025/archy.git
-ARCHY_RELEASE=v2.1.0-beta.2
-ARCHY_REF=5aac0d20571e6f673b8a5df95a5c8fcab2932c39
+# Release downloads moved to this host after v2.1.32; the source host answers 404.
+ARCHY_ASSETS=https://pliki.archipelago.builders/lfg2025/archy/releases/download
+ARCHY_RELEASE=v2.1.34
+ARCHY_REF=f40a28e1570d1345385ab154590de71086783531
 # SHA-256 of the ARCHY_RELEASE frontend asset node/install-lite.sh installs:
-# releases/download/${ARCHY_RELEASE}/archipelago-frontend-${ARCHY_RELEASE#v}.tar.gz
-FRONTEND_SHA256=c2ef014b5ce3c660c5c0f09a552202923d1425e63610a4976745b50bd5340195
+# ${ARCHY_ASSETS}/${ARCHY_RELEASE}/archipelago-frontend-${ARCHY_RELEASE#v}.tar.gz
+# Taken from that release's signed manifest.json.
+FRONTEND_SHA256=8aecc7a42a8bee524bfffc4c8878cc5c97fe964fef10dc107c873bb648f7ec35
 # Optional hash-pinned fallback for upstream built runtime assets.
 # Leave disabled unless it is proven to retain the exact upstream runtime;
 # a patched ForgeSworn beta frontend is not an unmodified upstream fallback.
 # Leave empty after an ARCHY_RELEASE bump until that release's first bundle is
 # published; a build then fails rather than mixing in another release's files.
-FRONTEND_FALLBACK_URL=https://github.com/forgesworn/archipelago-apps/releases/download/frontend-base-v2.1.0-beta.2/upstream-archipelago-frontend-2.1.0-beta.2.tar.gz
-FRONTEND_FALLBACK_SHA256=c2ef014b5ce3c660c5c0f09a552202923d1425e63610a4976745b50bd5340195
-WILDBLOOM_REF=ee21ed5b2590c729e98ca596914640b2dab47089
+FRONTEND_FALLBACK_URL=
+FRONTEND_FALLBACK_SHA256=
+WILDBLOOM_REF=cf5b86b36f697bf84d06a73f562a07145a578665
 WILDBLOOM_NODE_REF=5e2a33aaf24f003c124f0f5480de69ea16cce30c
 # Packaging revisions: bump when the image changes without an upstream pin change.
 # The node never re-pulls an existing tag, so every image change needs a new tag.
-WILDBLOOM_PKG_REV=5
+WILDBLOOM_PKG_REV=6
 WILDBLOOM_NODE_PKG_REV=1
 SPRY_REF=a84bede353b21f168c3eb7ad030e45b5d501d6d4
-SPRY_PKG_REV=8
+SPRY_PKG_REV=9
 # Bumped whenever upstream/patches changes; names the backend release asset.
-BACKEND_PATCH_LEVEL=14
+BACKEND_PATCH_LEVEL=1
 # Frontend build: bumped whenever upstream/patches or the build recipe changes;
 # names the frontend release asset. Beta's locked Vitest/vue-i18n require newer
 # Node than upstream's stale Node 20 CI setting; use the qualified Node 24 line.
-FRONTEND_PATCH_LEVEL=14
+FRONTEND_PATCH_LEVEL=1
 FRONTEND_NODE_MAJOR=24
 # Ingle (game hosting on a Keep: Stampede and Twang rooms on one port): hand-loaded into the node's podman, not built or pushed by CI.
 # Bump to the new build's tag whenever the image changes: the node never re-pulls a tag it has.

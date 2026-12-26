@@ -1,7 +1,7 @@
-From a3f03b81da9539f134a509d193c3621301b95377 Mon Sep 17 00:00:00 2001
+From 96862e54c34b8d89cb63b044d249f57918da044e Mon Sep 17 00:00:00 2001
 From: archipelago-apps <ci@invalid>
 Date: Fri, 9 Oct 2026 13:50:07 +0100
-Subject: [PATCH 03/32] feat: show private Wildbloom sales and current customer
+Subject: [PATCH 03/41] feat: show private Wildbloom sales and current customer
  allowances
 
 ---
@@ -21,7 +21,7 @@ Subject: [PATCH 03/32] feat: show private Wildbloom sales and current customer
  create mode 100644 neode-ui/src/views/settings/__tests__/StorageSales.test.ts
 
 diff --git a/core/Cargo.lock b/core/Cargo.lock
-index 6a36d03..bf364ed 100644
+index 462154d..e51ebaa 100644
 --- a/core/Cargo.lock
 +++ b/core/Cargo.lock
 @@ -147,6 +147,7 @@ dependencies = [
@@ -32,7 +32,7 @@ index 6a36d03..bf364ed 100644
   "sd-notify",
   "serde",
   "serde_bytes",
-@@ -1552,6 +1553,18 @@ dependencies = [
+@@ -1560,6 +1561,18 @@ dependencies = [
   "windows-sys 0.61.2",
  ]
  
@@ -51,7 +51,7 @@ index 6a36d03..bf364ed 100644
  [[package]]
  name = "fastbloom"
  version = "0.17.0"
-@@ -1958,6 +1971,9 @@ name = "hashbrown"
+@@ -1966,6 +1979,9 @@ name = "hashbrown"
  version = "0.16.1"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
@@ -61,7 +61,7 @@ index 6a36d03..bf364ed 100644
  
  [[package]]
  name = "hashbrown"
-@@ -1970,6 +1986,15 @@ dependencies = [
+@@ -1978,6 +1994,15 @@ dependencies = [
   "foldhash 0.2.0",
  ]
  
@@ -77,7 +77,7 @@ index 6a36d03..bf364ed 100644
  [[package]]
  name = "heapless"
  version = "0.7.17"
-@@ -3055,6 +3080,17 @@ dependencies = [
+@@ -3063,6 +3088,17 @@ dependencies = [
   "redox_syscall 0.7.3",
  ]
  
@@ -95,7 +95,7 @@ index 6a36d03..bf364ed 100644
  [[package]]
  name = "libssh2-sys"
  version = "0.3.1"
-@@ -4805,6 +4841,31 @@ dependencies = [
+@@ -4813,6 +4849,31 @@ dependencies = [
   "windows-sys 0.52.0",
  ]
  
@@ -127,7 +127,7 @@ index 6a36d03..bf364ed 100644
  [[package]]
  name = "rustc-hash"
  version = "2.1.2"
-@@ -5479,6 +5540,18 @@ dependencies = [
+@@ -5487,6 +5548,18 @@ dependencies = [
   "der 0.8.0",
  ]
  
@@ -147,7 +147,7 @@ index 6a36d03..bf364ed 100644
  name = "ssh2"
  version = "0.9.5"
 diff --git a/core/archipelago/Cargo.toml b/core/archipelago/Cargo.toml
-index e217383..ed74717 100644
+index 2e6c7d4..cc6163c 100644
 --- a/core/archipelago/Cargo.toml
 +++ b/core/archipelago/Cargo.toml
 @@ -54,8 +54,8 @@ archipelago-security = { path = "../security" }
@@ -162,10 +162,10 @@ index e217383..ed74717 100644
  # Authentication
  bcrypt = "0.15"
 diff --git a/core/archipelago/src/api/rpc/dispatcher.rs b/core/archipelago/src/api/rpc/dispatcher.rs
-index b59e410..fe49fe2 100644
+index 34f411e..ed48abc 100644
 --- a/core/archipelago/src/api/rpc/dispatcher.rs
 +++ b/core/archipelago/src/api/rpc/dispatcher.rs
-@@ -152,6 +152,7 @@ impl RpcHandler {
+@@ -160,6 +160,7 @@ impl RpcHandler {
              "package.check-updates" => self.handle_package_check_updates(params).await,
              "package.versions" => self.handle_package_versions(params).await,
              "package.set-config" => self.clone().handle_package_set_config(params).await,
@@ -726,7 +726,7 @@ index 0000000..0f42fbe
 +    }
 +}
 diff --git a/neode-ui/src/router/index.ts b/neode-ui/src/router/index.ts
-index 518af0f..abf9f1d 100644
+index 5bd398d..ecfe58b 100644
 --- a/neode-ui/src/router/index.ts
 +++ b/neode-ui/src/router/index.ts
 @@ -248,6 +248,11 @@ const router = createRouter({
@@ -908,3 +908,6 @@ index 0000000..b6bd01d
 +    w.unmount(); expect(signal.aborted).toBe(true)
 +  })
 +})
+-- 
+2.39.5 (Apple Git-154)
+

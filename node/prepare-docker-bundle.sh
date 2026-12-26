@@ -27,7 +27,5 @@ echo '9befcc0990c7e08742b5a88f75d753a1088134b20525156688d559a317334ded  fips.deb
   | (cd "$output" && sha256sum -c -)
 cp "$root/PINS" "$root/node/install-lite.sh" "$root/scripts/recover-wildbloom-payment.py" "$output/"
 "$root/scripts/fetch-archy.sh" "$output/archy"
-sed -n "/<<'SECRETSSCRIPT'/,/^SECRETSSCRIPT\$/p" "$output/archy/image-recipe/_archived/build-auto-installer-iso.sh" \
-  | sed '1d;$d' > "$output/first-boot-secrets.sh"
-test -s "$output/first-boot-secrets.sh"
+cp "$output/archy/scripts/first-boot-secrets.sh" "$output/"
 echo 'Bundle prepared. On the fresh Debian host: sudo bash install-lite.sh . docker'

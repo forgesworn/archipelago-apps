@@ -1,7 +1,7 @@
-From 962ee9e2ab0bf82a621ac3354fe4579e01c2453f Mon Sep 17 00:00:00 2001
+From adbb77f9cd17118fb6ca2818ce3ae26582915a04 Mon Sep 17 00:00:00 2001
 From: TheCryptoDonkey <147930957+TheCryptoDonkey@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 20:39:16 +0100
-Subject: [PATCH 13/32] Route manifest app controls and probes through the
+Subject: [PATCH 13/41] Route manifest app controls and probes through the
  selected runtime
 
 ---
@@ -11,10 +11,10 @@ Subject: [PATCH 13/32] Route manifest app controls and probes through the
  3 files changed, 38 insertions(+), 11 deletions(-)
 
 diff --git a/core/archipelago/src/api/rpc/package/async_lifecycle.rs b/core/archipelago/src/api/rpc/package/async_lifecycle.rs
-index 59faa73..445b1ea 100644
+index 97d91fc..6358a00 100644
 --- a/core/archipelago/src/api/rpc/package/async_lifecycle.rs
 +++ b/core/archipelago/src/api/rpc/package/async_lifecycle.rs
-@@ -452,7 +452,12 @@ async fn failed_install_left_container(handler: &RpcHandler, package_id: &str) -
+@@ -496,7 +496,12 @@ async fn failed_install_left_container(handler: &RpcHandler, package_id: &str) -
      {
          return true;
      }
@@ -70,7 +70,7 @@ index 225cc33..5c7e312 100644
      let stdout = std::str::from_utf8(&output.stdout).context("Invalid container list response")?;
      let all: Vec<&str> = stdout.lines().filter(|s| !s.is_empty()).collect();
 diff --git a/core/archipelago/src/api/rpc/package/runtime.rs b/core/archipelago/src/api/rpc/package/runtime.rs
-index 9d15be9..d1e6da0 100644
+index 351bd3f..f5c7774 100644
 --- a/core/archipelago/src/api/rpc/package/runtime.rs
 +++ b/core/archipelago/src/api/rpc/package/runtime.rs
 @@ -1,5 +1,5 @@
@@ -127,7 +127,7 @@ index 9d15be9..d1e6da0 100644
          let mut containers = if single_orchestrator_app {
              vec![orchestrator_app_id(package_id).to_string()]
          } else {
-@@ -539,7 +548,8 @@ impl RpcHandler {
+@@ -558,7 +567,8 @@ impl RpcHandler {
              }
          }
  
@@ -137,3 +137,6 @@ index 9d15be9..d1e6da0 100644
          if containers_to_remove.is_empty() {
              tracing::warn!("Uninstall {}: no containers found", package_id);
          }
+-- 
+2.39.5 (Apple Git-154)
+

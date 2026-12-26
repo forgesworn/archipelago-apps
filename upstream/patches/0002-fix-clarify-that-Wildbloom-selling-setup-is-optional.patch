@@ -1,7 +1,7 @@
-From 0a4d87a388fcb4d77cee44be0834c93bdf4a936f Mon Sep 17 00:00:00 2001
+From 4074baa41995003c6c56304e2de253310f693a72 Mon Sep 17 00:00:00 2001
 From: archipelago-apps <ci@invalid>
 Date: Fri, 9 Oct 2026 12:25:33 +0100
-Subject: [PATCH 02/32] fix: clarify that Wildbloom selling setup is optional
+Subject: [PATCH 02/41] fix: clarify that Wildbloom selling setup is optional
 
 ---
  neode-ui/src/views/settings/StorageSelling.vue | 7 ++++---
@@ -26,3 +26,6 @@ index d0d1762..901c8f5 100644
              <div><label for="customer-apps" class="block text-sm mb-2">Other customer app origins</label><textarea id="customer-apps" v-model="customerApps" rows="2" class="storage-input" placeholder="https://customer-app.example" @input="review = false" /><p class="mt-2 text-xs text-white/60">Your packaged Wildbloom app is already allowed. To accept customers using another web app, add its exact HTTPS origin, one per line, without a path. Only add apps you choose to support.</p></div>
              <details class="rounded-lg border border-white/15 p-4">
                <summary class="cursor-pointer text-sm font-medium">Moneyer connection</summary>
+-- 
+2.39.5 (Apple Git-154)
+

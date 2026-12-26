@@ -12,7 +12,7 @@ fi
 if [ "${ARCHY_FULL:-0}" != 1 ]; then
   git -C "$dest" sparse-checkout set --no-cone \
     /core/ /docs/app-manifest-spec.md /docs/app-developer-guide.md \
-    /scripts/validate-app-manifest.sh /scripts/setup-node-ca.sh /apps/ /neode-ui/public/nostr-provider.js \
+    /scripts/validate-app-manifest.sh /scripts/setup-node-ca.sh /scripts/first-boot-secrets.sh /apps/ /neode-ui/public/nostr-provider.js \
     /image-recipe/configs/ /image-recipe/_archived/build-auto-installer-iso.sh \
     /tests/lifecycle/lib/
 else

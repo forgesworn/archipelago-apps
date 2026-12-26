@@ -32,8 +32,7 @@ cp "$archy/image-recipe/configs/archipelago.service" "$archy/image-recipe/config
 cp "$archy"/image-recipe/configs/snippets/*.conf "$bundle/archy/image-recipe/configs/snippets/"
 cp "$archy/scripts/setup-node-ca.sh" "$bundle/archy/scripts/"
 cp "$archy/tests/lifecycle/lib/rpc.bash" "$bundle/archy/tests/lifecycle/lib/"
-sed -n "/<<'SECRETSSCRIPT'/,/^SECRETSSCRIPT\$/p" "$archy/image-recipe/_archived/build-auto-installer-iso.sh" \
-  | sed '1d;$d' > "$bundle/first-boot-secrets.sh"
+cp "$archy/scripts/first-boot-secrets.sh" "$bundle/"
 gh release download v0.4.1 --repo jmcorgan/fips --pattern fips_0.4.1_amd64.deb --dir "$work"
 cp "$work/fips_0.4.1_amd64.deb" "$bundle/fips.deb"
 docker build -f "$root/tests/node/Dockerfile" -t "$name" "$root/tests/node"

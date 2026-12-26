@@ -4,6 +4,65 @@ Observations about Archipelago (archy) made while packaging apps, kept here so
 they can be offered to the maintainers. Each entry names the archy commit it was
 checked against.
 
+## Rebase onto v2.1.34 (archy `f40a28e`)
+
+The patch stack now targets `v2.1.34` and holds 41 patches instead of 47. Patch
+numbers in older entries refer to the stack of their own time.
+
+Dropped, because upstream now does the same thing or removed the code involved
+(old numbers):
+
+- 0017, DOMPurify 3.4.17: upstream's lock file has that version.
+- 0019, App Store cache key: the store no longer keeps its catalogue between
+  visits, so there is no stale copy to invalidate.
+- 0040, managed app login from a signer session: upstream has the same change.
+- 0041, linked-signer exception to fresh password proof: upstream no longer
+  lists `identity.nostr-sign` or `node.nostr-sign` among the calls needing it.
+- 0043 and 0044, linked identities in the launcher's Ed25519 handoff: upstream
+  replaced that handoff with `identity.app-login`, offered only to its own apps.
+
+Reduced:
+
+- 0042 only lists our four apps so that they appear under My Apps. Upstream
+  fixed the credential prompt on launch itself.
+- 0045 adds our native apps to the identity picker and refuses to sign before
+  one is chosen. They receive the public key and name, never a generic proof.
+- 0032 no longer touches the store catalogue.
+
+Release changes that affect packaging:
+
+- Downloads moved to `pliki.archipelago.builders`; `ARCHY_ASSETS` in `PINS`.
+- The signed frontend asset now carries two inputs that are not in Git: the
+  image verifier (`cosign-native.sh`, a native binary despite its name) and the
+  Debian prerequisite packages. `stage-runtime-payload.py` keeps both and checks
+  them against the hashes in the pinned source.
+- The daemon refuses to verify images unless the verifier, its key and every
+  directory above them belong to root, so `install-lite.sh` leaves
+  `/opt/archipelago/scripts` with root as upstream's installer does.
+- The verifier differs by architecture and `image_verify.rs` pins a hash for
+  each. Our single dashboard bundle carries the x86-64 one, so an arm64 node on it
+  refuses any image that declares a signature. Upstream signs a separate arm64
+  release (`manifest-arm64.json`, `archipelago-frontend-2.1.34-aarch64.tar.gz`).
+  Until we build a second bundle from it, `backend-arm64.yml` builds the arm64
+  backend for review but does not publish it.
+- `scripts/first-boot-secrets.sh` is now a file of its own instead of a block
+  inside the ISO recipe. The lite installer's bundle copies it from there.
+
+Changed behaviour:
+
+- An app's `identity.nostr-sign` needs the owner's session, the dashboard's own
+  origin and the dashboard's consent prompt, but no longer a password each time.
+  Generic `identity.sign`, key export and spending still need a fresh password.
+
+## Port guards out of date in v2.1.34 (archy `f40a28e`)
+
+`gate_open_ports_are_all_accounted_for` and
+`unauthenticated_ports_are_all_accounted_for` in `core/container/src/manifest.rs`
+fail on an unpatched checkout. The release added `listings-relay` (18181, gate
+open) and the nine `knock-knock` decoy listeners without adding them to the
+reviewed lists. `backend.yml` leaves the two tests out until upstream updates
+the lists; accepting those ports is upstream's decision, so we do not patch it.
+
 ## Beta 2 rebasing (archy `5aac0d2`)
 
 The active patch stack now targets `v2.1.0-beta.2`. Patch numbers below are

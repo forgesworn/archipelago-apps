@@ -1,4 +1,8 @@
 name: backend-arm64
+# Build and review only: nothing is published at v2.1.34. That release checks an
+# image verifier shipped in the dashboard bundle, one per architecture, and our
+# only bundle is x86-64. Publish again once an arm64 bundle exists; the removed
+# steps are in this file's history. See docs/upstream-notes.md.
 on:
   push:
     branches: ['**']
@@ -9,7 +13,6 @@ on:
       - scripts/apply-patches.sh
       - scripts/backend-inputs.sh
       - scripts/lib/patches.bash
-      - scripts/wait-backend-release.sh
       - .github/workflows/backend-arm64.yml
   workflow_dispatch:
 concurrency:
@@ -19,7 +22,7 @@ env:
   CARGO_BUILD_JOBS: 2
   CARGO_INCREMENTAL: 0
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
@@ -70,20 +73,3 @@ jobs:
           path: .cache/backend-arm64-review/
           if-no-files-found: error
           retention-days: 14
-      - name: Wait for the matching x86-64 release
-        if: steps.plan.outputs.skip != 'true' && github.ref == 'refs/heads/main'
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: scripts/wait-backend-release.sh
-      - name: Publish native ARM64 release asset
-        if: steps.plan.outputs.skip != 'true' && github.ref == 'refs/heads/main'
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          source PINS
-          tag="backend-${ARCHY_RELEASE}-p${BACKEND_PATCH_LEVEL}"
-          if gh release download "$tag" --pattern archipelago-arm64.sha256 --dir "$(mktemp -d)" 2>/dev/null; then
-            echo "ARM64 asset already exists; bump BACKEND_PATCH_LEVEL instead of replacing it" >&2
-            exit 1
-          fi
-          gh release upload "$tag" \
-            .cache/backend-arm64-review/archipelago-arm64 \
-            .cache/backend-arm64-review/archipelago-arm64.sha256

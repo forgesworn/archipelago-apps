@@ -1,7 +1,7 @@
-From 31c841842c2f8d8477278cd9e47f48d98a6fae63 Mon Sep 17 00:00:00 2001
+From 30460b9ccf91475b4a8fc95d8024974079fbc33b Mon Sep 17 00:00:00 2001
 From: archipelago-apps <ci@invalid>
 Date: Fri, 9 Oct 2026 23:33:07 +0100
-Subject: [PATCH 06/32] feat: show and resume automatic Wildbloom refunds
+Subject: [PATCH 06/41] feat: show and resume automatic Wildbloom refunds
 
 ---
  core/archipelago/src/api/rpc/wildbloom.rs     |   4 +-
@@ -35,10 +35,10 @@ index 385f19a..a5cfa6c 100644
          );
          ensure!(!external_configuration(&record, &current, root.join("operator/checkout").exists()),
 diff --git a/core/archipelago/src/container/prod_orchestrator.rs b/core/archipelago/src/container/prod_orchestrator.rs
-index eefb285..0c3f16b 100644
+index b29b49f..33a2369 100644
 --- a/core/archipelago/src/container/prod_orchestrator.rs
 +++ b/core/archipelago/src/container/prod_orchestrator.rs
-@@ -5859,7 +5859,7 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
+@@ -6064,7 +6064,7 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
          );
          anyhow::ensure!(
              lm.manifest.app.container.image.as_deref()
@@ -371,3 +371,6 @@ index b6bd01d..bcd5602 100644
    it('aborts a pending read when the page unmounts', async () => {
      const w = await page(); const signal = rpc.mock.calls[0]![0].signal!
      w.unmount(); expect(signal.aborted).toBe(true)
+-- 
+2.39.5 (Apple Git-154)
+

@@ -1,7 +1,7 @@
-From 7f30bd578567c9bd3fb5d3270c6d7112f0bef6b9 Mon Sep 17 00:00:00 2001
+From 008e0daf1b4493f93d867e16308d4868b5925bf0 Mon Sep 17 00:00:00 2001
 From: ForgeSworn <dev@forgesworn.dev>
 Date: Fri, 9 Oct 2026 07:58:51 +0100
-Subject: [PATCH 01/32] feat: configure Wildbloom storage and selling from
+Subject: [PATCH 01/41] feat: configure Wildbloom storage and selling from
  Settings
 
 ---
@@ -25,10 +25,10 @@ Subject: [PATCH 01/32] feat: configure Wildbloom storage and selling from
  create mode 100644 neode-ui/src/views/settings/__tests__/StorageSelling.test.ts
 
 diff --git a/core/archipelago/src/api/rpc/dispatcher.rs b/core/archipelago/src/api/rpc/dispatcher.rs
-index 52b878e..b59e410 100644
+index d3b9f12..34f411e 100644
 --- a/core/archipelago/src/api/rpc/dispatcher.rs
 +++ b/core/archipelago/src/api/rpc/dispatcher.rs
-@@ -152,6 +152,10 @@ impl RpcHandler {
+@@ -160,6 +160,10 @@ impl RpcHandler {
              "package.check-updates" => self.handle_package_check_updates(params).await,
              "package.versions" => self.handle_package_versions(params).await,
              "package.set-config" => self.clone().handle_package_set_config(params).await,
@@ -38,12 +38,12 @@ index 52b878e..b59e410 100644
 +            "wildbloom.storage.resolve-moneyer" => self.handle_wildbloom_resolve().await,
              "package.credentials" => self.handle_package_credentials(params).await,
              "app.filebrowser-token" => self.handle_filebrowser_token().await,
-             "cloud.sources.list"
+             "cloud.sources.discover"
 diff --git a/core/archipelago/src/api/rpc/middleware.rs b/core/archipelago/src/api/rpc/middleware.rs
-index fd0157e..80e5f0c 100644
+index 7e10faf..00bcbdf 100644
 --- a/core/archipelago/src/api/rpc/middleware.rs
 +++ b/core/archipelago/src/api/rpc/middleware.rs
-@@ -63,6 +63,7 @@ pub(super) fn sanitize_error_message(msg: &str) -> String {
+@@ -82,6 +82,7 @@ pub(super) fn sanitize_error_message(msg: &str) -> String {
      }
      // Allow known validation errors through (these are user-actionable)
      let user_facing_prefixes = [
@@ -52,18 +52,18 @@ index fd0157e..80e5f0c 100644
          "Missing",
          "Not found",
 diff --git a/core/archipelago/src/api/rpc/mod.rs b/core/archipelago/src/api/rpc/mod.rs
-index 168eb16..cadd8cc 100644
+index d59d269..862fd01 100644
 --- a/core/archipelago/src/api/rpc/mod.rs
 +++ b/core/archipelago/src/api/rpc/mod.rs
-@@ -27,6 +27,7 @@ mod onchain_purchase;
- mod playback;
- mod purchase;
+@@ -35,6 +35,7 @@ mod purchase;
  mod reauth;
+ mod rental_renewal;
+ mod watchonly;
 +mod wildbloom;
  // pub(crate): 13-10's `assistant::backends::select_backend` reuses
  // `mesh::assistant::detect_ollama()` (D-04) rather than re-probing —
  // matches the existing `pub(crate) mod bitcoin_relay;`/`pub(crate) mod
-@@ -598,6 +599,18 @@ impl RpcHandler {
+@@ -639,6 +640,18 @@ impl RpcHandler {
  
          debug!("RPC method: {}", rpc_req.method);
  
@@ -504,13 +504,13 @@ index 0000000..51d5d4f
 +    }
 +}
 diff --git a/core/archipelago/src/container/prod_orchestrator.rs b/core/archipelago/src/container/prod_orchestrator.rs
-index 36b5a69..eefb285 100644
+index d9409fb..b29b49f 100644
 --- a/core/archipelago/src/container/prod_orchestrator.rs
 +++ b/core/archipelago/src/container/prod_orchestrator.rs
-@@ -4648,6 +4648,12 @@ impl ProdContainerOrchestrator {
+@@ -4919,6 +4919,12 @@ impl ProdContainerOrchestrator {
+                 Err(err) => return Err(err.into()),
+             }
          }
-         let mut env = manifest.app.environment.clone();
-         env.extend(manifest.app.container.resolve_derived_env(&facts));
 +        if manifest.app.id == "wildbloom-node" {
 +            if let Some(active) = crate::settings::wildbloom_storage::load(&self.data_dir)?.active {
 +                crate::settings::wildbloom_storage::apply_environment(&mut env, &active);
@@ -520,7 +520,7 @@ index 36b5a69..eefb285 100644
          if matches!(manifest.app.id.as_str(), "bitcoin-core" | "bitcoin-knots") {
              let storage = crate::settings::bitcoin_storage::load(&self.data_dir).await?;
              env.retain(|entry| !entry.starts_with("BITCOIN_PRUNE="));
-@@ -5844,6 +5850,37 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
+@@ -6049,6 +6055,37 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
          }
      }
  
@@ -558,7 +558,7 @@ index 36b5a69..eefb285 100644
      async fn restart(&self, app_id: &str) -> Result<()> {
          self.validate_start(app_id).await?;
          // An installed app can lose its runtime container. Recovery still uses
-@@ -7276,6 +7313,53 @@ app:
+@@ -7645,6 +7682,53 @@ app:
          assert_eq!(resolve_stop_grace_secs(&m, "some-unknown-app"), 30);
      }
  
@@ -613,7 +613,7 @@ index 36b5a69..eefb285 100644
          let mut orch = ProdContainerOrchestrator::with_runtime(
              runtime,
 diff --git a/core/archipelago/src/container/traits.rs b/core/archipelago/src/container/traits.rs
-index 2cc4ce6..6a6c9b5 100644
+index 969b765..43c8b4d 100644
 --- a/core/archipelago/src/container/traits.rs
 +++ b/core/archipelago/src/container/traits.rs
 @@ -74,6 +74,12 @@ pub trait ContainerOrchestrator: Send + Sync {
@@ -1139,7 +1139,7 @@ index 0000000..a8cf9ce
 +    }
 +}
 diff --git a/neode-ui/src/router/index.ts b/neode-ui/src/router/index.ts
-index f265ca7..518af0f 100644
+index e2b600d..5bd398d 100644
 --- a/neode-ui/src/router/index.ts
 +++ b/neode-ui/src/router/index.ts
 @@ -248,6 +248,11 @@ const router = createRouter({
@@ -1155,10 +1155,10 @@ index f265ca7..518af0f 100644
            path: 'settings/registries',
            name: 'app-registries',
 diff --git a/neode-ui/src/views/Settings.vue b/neode-ui/src/views/Settings.vue
-index bcacaba..0ba372d 100644
+index 1585809..dd87b6e 100644
 --- a/neode-ui/src/views/Settings.vue
 +++ b/neode-ui/src/views/Settings.vue
-@@ -90,6 +90,11 @@ async function logout() {
+@@ -138,6 +138,11 @@ async function logout() {
      <section v-else-if="activeTab === 'system'" :aria-label="'System settings'">
        <div id="settings-updates" tabindex="-1" class="settings-search-target"><SystemUpdatesSection /></div>
        <div id="settings-registries" tabindex="-1" class="settings-search-target"><AppRegistriesSection /></div>
@@ -1168,7 +1168,7 @@ index bcacaba..0ba372d 100644
 +        <RouterLink to="/dashboard/settings/storage" class="glass-button px-4 py-3 rounded-lg text-sm text-center">Manage storage</RouterLink>
 +      </section>
        <div id="settings-backup" tabindex="-1" class="settings-search-target"><BackupSection /></div>
-       <div id="settings-ssh" tabindex="-1" class="settings-search-target"><SshOverMeshCard /></div>
+       <div id="settings-ssh" tabindex="-1" class="settings-search-target"><SshLoginCard /><SshOverMeshCard /></div>
        <div id="settings-webhooks" tabindex="-1" class="settings-search-target"><WebhookSection /></div>
 diff --git a/neode-ui/src/views/settings/StorageSelling.vue b/neode-ui/src/views/settings/StorageSelling.vue
 new file mode 100644
@@ -1494,14 +1494,17 @@ index 0000000..0841b77
 +  })
 +})
 diff --git a/neode-ui/src/views/settings/settingsSearch.ts b/neode-ui/src/views/settings/settingsSearch.ts
-index 286f088..29d21c7 100644
+index 012887a..c76dfc3 100644
 --- a/neode-ui/src/views/settings/settingsSearch.ts
 +++ b/neode-ui/src/views/settings/settingsSearch.ts
-@@ -15,6 +15,7 @@ export const SETTINGS_SEARCH: SettingsSearchEntry[] = [
+@@ -16,6 +16,7 @@ export const SETTINGS_SEARCH: SettingsSearchEntry[] = [
    { id: 'ai-data', tab: 'ai', title: 'AI data access', keywords: 'permissions privacy assistant context files conversations read sharing' },
    { id: 'updates', tab: 'system', title: 'System updates', keywords: 'current application check update version release channel alpha beta stable rollback recovery os firmware' },
    { id: 'registries', tab: 'system', title: 'App registries', keywords: 'store sources catalog repository packages install apps' },
 +  { id: 'storage', tab: 'system', title: 'Storage & selling', keywords: 'wildbloom capacity reserve quota files sales refunds payments' },
    { id: 'backup', tab: 'system', title: 'Backup and recovery', keywords: 'seed phrase words restore export import download verify encrypted passphrase usb lightning channels' },
-   { id: 'ssh', tab: 'system', title: 'SSH over mesh', keywords: 'remote terminal access peers allowed sources command port 22' },
+   { id: 'ssh', tab: 'system', title: 'SSH access', keywords: 'remote terminal password login public key keys fingerprint owner mesh peers allowed sources command port 22' },
    { id: 'webhooks', tab: 'system', title: 'Webhook notifications', keywords: 'url secret events alerts crash container update available disk space warning backup complete test' },
+-- 
+2.39.5 (Apple Git-154)
+

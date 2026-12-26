@@ -60,9 +60,7 @@ gh release download "backend-${ARCHY_RELEASE}-p${BACKEND_PATCH_LEVEL}" \
 gh release download "frontend-${ARCHY_RELEASE}-p${FRONTEND_PATCH_LEVEL}" \
   --pattern frontend.tar.gz --pattern frontend.sha256 -D "$BUNDLE"
 scripts/fetch-archy.sh "$BUNDLE/archy"
-sed -n "/<<'SECRETSSCRIPT'/,/^SECRETSSCRIPT\$/p" \
-  "$BUNDLE/archy/image-recipe/_archived/build-auto-installer-iso.sh" \
-  | sed '1d;$d' > "$BUNDLE/first-boot-secrets.sh"
+cp "$BUNDLE/archy/scripts/first-boot-secrets.sh" "$BUNDLE/"
 rsync -a --exclude .git "$BUNDLE/" root@NODE_IP:/root/archipelago-bundle/
 ssh root@NODE_IP \
   'bash /root/archipelago-bundle/install-lite.sh /root/archipelago-bundle'

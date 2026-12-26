@@ -1,7 +1,7 @@
-From 4cfa83ad9168da2d31c6aa979ad4cbddcecc7776 Mon Sep 17 00:00:00 2001
+From 722bbf9c1b2c3d28fac84b8adb7dab91c51509f2 Mon Sep 17 00:00:00 2001
 From: archipelago-apps <ci@invalid>
 Date: Sat, 10 Oct 2026 09:54:40 +0100
-Subject: [PATCH 07/32] feat: choose a reviewed LNURLcash issuer
+Subject: [PATCH 07/41] feat: choose a reviewed LNURLcash issuer
 
 ---
  core/archipelago/src/api/rpc/dispatcher.rs    |  10 +-
@@ -13,10 +13,10 @@ Subject: [PATCH 07/32] feat: choose a reviewed LNURLcash issuer
  6 files changed, 203 insertions(+), 33 deletions(-)
 
 diff --git a/core/archipelago/src/api/rpc/dispatcher.rs b/core/archipelago/src/api/rpc/dispatcher.rs
-index ad99503..ceb16dc 100644
+index 6df4d12..87db315 100644
 --- a/core/archipelago/src/api/rpc/dispatcher.rs
 +++ b/core/archipelago/src/api/rpc/dispatcher.rs
-@@ -157,7 +157,15 @@ impl RpcHandler {
+@@ -165,7 +165,15 @@ impl RpcHandler {
              "wildbloom.storage.get" => self.handle_wildbloom_get().await,
              "wildbloom.storage.save" => self.handle_wildbloom_save(params).await,
              "wildbloom.storage.apply" => self.clone().handle_wildbloom_apply(params).await,
@@ -32,7 +32,7 @@ index ad99503..ceb16dc 100644
 +            }
              "package.credentials" => self.handle_package_credentials(params).await,
              "app.filebrowser-token" => self.handle_filebrowser_token().await,
-             "cloud.sources.list"
+             "cloud.sources.discover"
 diff --git a/core/archipelago/src/api/rpc/wildbloom.rs b/core/archipelago/src/api/rpc/wildbloom.rs
 index a5cfa6c..6ab2f50 100644
 --- a/core/archipelago/src/api/rpc/wildbloom.rs
@@ -108,10 +108,10 @@ index a5cfa6c..6ab2f50 100644
          ] {
              assert!(!super::super::middleware::UNAUTHENTICATED_METHODS.contains(&method));
 diff --git a/core/archipelago/src/container/prod_orchestrator.rs b/core/archipelago/src/container/prod_orchestrator.rs
-index 0c3f16b..73dd9b3 100644
+index 33a2369..cbf0607 100644
 --- a/core/archipelago/src/container/prod_orchestrator.rs
 +++ b/core/archipelago/src/container/prod_orchestrator.rs
-@@ -5859,7 +5859,7 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
+@@ -6064,7 +6064,7 @@ impl ContainerOrchestrator for ProdContainerOrchestrator {
          );
          anyhow::ensure!(
              lm.manifest.app.container.image.as_deref()
@@ -511,3 +511,6 @@ index e92571a..d210103 100644
 +    expect(rpc).toHaveBeenLastCalledWith(expect.objectContaining({ method: 'wildbloom.storage.resolve-moneyer' }))
 +  })
  })
+-- 
+2.39.5 (Apple Git-154)
+
