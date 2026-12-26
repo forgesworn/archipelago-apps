@@ -33,7 +33,7 @@ rm -f "$OUT_DIR"/frontend.tar.gz* "$OUT_DIR"/frontend.sha256 "$OUT_DIR"/inputs.s
 
 # 1. Upstream's asset, verified against the pin.
 asset="archipelago-frontend-${ARCHY_RELEASE#v}.tar.gz"
-url="${ARCHY_REPO%.git}/releases/download/${ARCHY_RELEASE}/$asset"
+url="${ARCHY_ASSETS}/${ARCHY_RELEASE}/$asset"
 cache=$root/.cache/upstream-$asset
 base=$cache
 if ! { [ -f "$cache" ] && echo "$FRONTEND_SHA256  $cache" | sha256sum -c - >/dev/null 2>&1; }; then

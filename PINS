@@ -1,5 +1,7 @@
 # Pinned inputs. Sourced by scripts and CI. Change deliberately, one pin per commit.
 ARCHY_REPO=https://source.archipelago-foundation.org/lfg2025/archy.git
+# Release downloads moved to this host after v2.1.32; the source host answers 404.
+ARCHY_ASSETS=https://pliki.archipelago.builders/lfg2025/archy/releases/download
 ARCHY_RELEASE=v2.1.34
 ARCHY_REF=f40a28e1570d1345385ab154590de71086783531
 # SHA-256 of the ARCHY_RELEASE frontend asset node/install-lite.sh installs:
