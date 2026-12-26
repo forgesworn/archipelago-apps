@@ -13,7 +13,8 @@ that still needs its own backup, migration rehearsal and maintainer approval.
 [What changed in the rebase](docs/upstream-notes.md#rebase-onto-v2134-archy-f40a28e)
 lists the patches that went upstream or were dropped. The fresh-host installer
 refuses existing nodes. The [2.1.0-beta.2 assessment](docs/archy-beta2-upgrade.md)
-and [handover](docs/archy-beta2-goals.md) describe the previous pin.
+and [handover](docs/archy-beta2-goals.md) describe the previous pin. What is left
+to do on v2.1.34 is in the [goals](docs/archy-2.1.34-goals.md).
 
 | App | What it is |
 |---|---|

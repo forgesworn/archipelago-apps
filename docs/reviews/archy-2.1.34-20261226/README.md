@@ -11,24 +11,29 @@ still marks 2.1.34 as "in qualification".
 
 ## Candidate
 
-- Branch `feat/archy-2.1.34`, code under review `7cd9905dbeb0b1b666f34d3be5dd61df71e9ae96`.
+- Branch `feat/archy-2.1.34`, built from `db28594607f1fe9f3cec320cc980cbf49556f317`.
+  Later commits change documents, workflows, tests and the lite installer, not what
+  the dashboard or backend is built from.
 - Upstream: `v2.1.34`, commit `f40a28e1570d1345385ab154590de71086783531`. Its
   release manifest signature verifies against the release key pinned in
   2.1.0-beta.2, and names that commit.
 - 41 patches; patched source tree `5d441c06bda4f99101f7ef029da6e2930497c164`.
-- **No review build is published yet.** The checks below used a local dashboard
-  bundle, SHA-256
-  `b5c1bf6666b5ef2e945da06976c330ac8509de8f1f4d106885edb2a22350b2fc`. Replace this
-  entry with the CI artifacts and their digests before asking for a decision.
+- Dashboard: artifact `frontend-review-db28594607f1fe9f3cec320cc980cbf49556f317` from
+  [frontend run 51974546790](https://github.com/forgesworn/archipelago-apps/actions/runs/51974546790),
+  `frontend.tar.gz` SHA-256
+  `06c1e308b280f68038fa0ddff49c95d489715eadfa83d82354392ec1f294568e`.
+- Backend: artifact `node-review-db28594607f1fe9f3cec320cc980cbf49556f317` from
+  [backend run 51974546767](https://github.com/forgesworn/archipelago-apps/actions/runs/51974546767),
+  `archipelago` SHA-256
+  `2cfe122bad9e689f893549f9d254c6460fc3748d6d94e93e357b7be40d9dd551`.
 
-## Must be settled before merge
+The artifacts expire on 9 January 2027. Nothing is published as a release.
 
-**arm64 nodes need their own dashboard bundle.** v2.1.34 checks a
-native image verifier shipped in the bundle, with a different file for each
-architecture. We build one bundle, from the x86-64 release, so an arm64 node
-using it would refuse every app image that declares a signature. Upstream
-publishes a signed arm64 release with its own bundle. Either build a second
-bundle from that, or hold the arm64 backend at this version.
+## Limits of this release
+
+**x86-64 nodes only.** v2.1.34 checks an image verifier shipped in the dashboard
+bundle, with a different file for each architecture, and we build only the x86-64
+bundle. The arm64 backend is built for review and not published.
 
 ## What we change on screen
 
@@ -39,6 +44,10 @@ bundle from that, or hold the arm64 backend at this version.
 | My Apps | Wildbloom, Wildbloom Node, Spry and KithMoot Node are listed under My Apps, not Web. |
 | Identity picker | Opens the first time one of those four apps is launched. The app receives the chosen public key and name only. |
 | Signing prompt | Those apps cannot sign until an identity is chosen: approving a request without one fails. |
+
+Upstream also changed when a password is needed. Approving an app's Nostr signing
+request no longer asks for the node password each time; the logged-in session and the
+prompt are enough. Exporting keys and spending still ask.
 
 The App Store, app launcher and My Apps components are now stock. Patches that
 changed them are gone, because upstream made the same fixes: see
@@ -73,7 +82,7 @@ the previous patches. Asking for an identity first would be clearer.
 ## Captures
 
 Taken from the candidate source on a development server with a mock backend, not
-from the release bundle above. Data is made up, app icons are placeholders and the
+from the CI bundle above. Data is made up, app icons are placeholders and the
 app behind the picker and prompt is a stub.
 
 - My Apps: [1440px](my-apps-1440.png), [390px](my-apps-390.png)
@@ -85,40 +94,41 @@ app behind the picker and prompt is a stub.
 
 ## Checks completed
 
-All run locally on 26 December 2026; CI has not run on this branch.
+CI, on x86-64 unless stated:
 
-- Exported patches applied by the repository's scripts reproduce the reviewed
-  source tree exactly.
-- Dashboard: 3,247 unit tests pass. The release bundle builds with a full type
-  check and passes upstream's archive and production-boundary checks.
-- Storage settings browser acceptance passes on desktop and mobile.
-- Daemon, on arm64 Linux in a container: 3,448 tests pass and 6 fail. Unpatched
-  v2.1.34 fails the same 6 and passes 3,388. Three pass once ffmpeg, Python GI and
-  a memory-backed data directory are present; three need hardware and kernel
-  details the container does not expose.
-- Container package: 138 pass and 3 fail; unpatched v2.1.34 fails the same 3. Two
-  are upstream port-review lists that are out of date in v2.1.34. The third needs an
-  executable `/tmp` and passes with one.
-- Every test path the backend workflow names exists in the compiled test binaries.
+- Daemon: 3,447 tests pass in the main run and none fail; upstream marks 33 as ignored.
+  Seven more run separately and pass. CI already left one out before this branch
+  (`reconcile_wallet_start_precedes_unrelated_failed_image_pull`); it passes locally.
+- Container package: 139 pass. Two upstream port-review lists are left out because
+  they are out of date in v2.1.34 and fail there unpatched.
+- Node ingress and host-operation tests, and the packaged dashboard profile, pass.
+- The dashboard bundle builds with a full type check, passes upstream's archive and
+  production-boundary checks, and passes the storage settings browser acceptance.
+- Wildbloom, Wildbloom Node and Spry images build and pass their tests on x86-64 and
+  arm64. The arm64 backend builds and starts.
+- Fresh Debian 13 host with Docker
+  ([run 51981493961](https://github.com/forgesworn/archipelago-apps/actions/runs/51981493961)):
+  the lite installer finishes, Spry installs, stops, starts, restarts and uninstalls
+  through the dashboard's RPC, app signing is refused from an unrelated website, and
+  generic signing still needs a fresh password. The first run of this test failed: the
+  installer's bundle had an empty first-boot script, now fixed.
+
+Run locally, on a bundle whose contents match CI's apart from the Wildbloom image tag:
+
+- All 3,247 dashboard unit tests pass.
 - The real signing provider, in Chromium against the candidate dashboard with a mock
   backend: Wildbloom and Spry each receive the chosen key, sign with that identity
   only, and sign nothing after Cancel. Neither asks for a proof from the node's key.
-- Wildbloom's image builds on arm64 at `cf5b86b`, passes its `npm audit` step and
-  passes this repository's smoke test. The previous pin, `ee21ed5`, fails the audit.
-- Spry's image builds on arm64, contains no Node runtime, and its relay passes 42
-  socket tests.
-- Node ingress: 22 pass. Python release, ingress and dashboard-guard tests pass.
-- All four app manifests and the private node template pass the new parser.
+- Exported patches applied by the repository's scripts reproduce the reviewed source
+  tree exactly.
 
 ## Not covered
 
-- No installed node, fresh or existing, has run this candidate.
-- No x86-64 build or test, and no release-mode backend build.
-- No x86-64 build of the Wildbloom or Spry image.
-- The packaged dashboard profile (`scripts/test-storage-settings-profile.sh`) and the
-  Docker host test (`scripts/test-docker-host.sh`).
-- The lite installer's root-owned helper directory has not been tried on a host. A
-  node migration must keep the dashboard's runtime `scripts` directory root-owned
-  too, or the daemon refuses the image verifier.
+- No physical or cloud node has run this candidate, and the lite installer's default
+  Podman mode has not been tried.
+- No image with a declared signature has been installed. The installer now keeps the
+  image verifier root-owned, as v2.1.34 requires, but no test checks that yet.
 - Moving an existing node. `scripts/migrate-node.py` still targets 2.1.0-beta.2.
 - Linked-signer signing has unit tests only.
+
+What is left to do is in the [goals](../../archy-2.1.34-goals.md).
