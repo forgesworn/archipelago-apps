@@ -70,13 +70,16 @@ cp "$catalogue" "$work/catalog.json"
 python3 "$root/scripts/include-bundle-app.py" \
   --catalogue "$work/catalog.json" --manifest "$root/apps/spry/manifest.yml"
 rm -rf "$archy/web/dist/neode-ui"
-(cd "$archy/neode-ui" && npm ci --no-audit --no-fund && npm run build)
+revision=$(git -C "$archy" rev-parse HEAD)
+(cd "$archy/neode-ui" && npm ci --no-audit --no-fund && VITE_DEMO=0 ARCHY_SOURCE_REVISION="$revision" npm run build)
 dist=$archy/web/dist/neode-ui
 test -f "$dist/index.html"
 # Check the shipped file too, so that a later upstream hook cannot silently
 # change the listing we add Spry to.
 cmp "$catalogue" "$dist/catalog.json"
-python3 "$archy/scripts/release_payload.py" ui "$dist" --commit "$(git -C "$archy" rev-parse HEAD)"
+python3 "$archy/scripts/release_payload.py" ui "$dist" --commit "$revision"
+VITE_DEMO=0 python3 "$archy/scripts/check_production_dashboard_boundary.py" \
+  --repo-root "$archy" --dist "$dist" --builder native-vite-production --source-commit "$revision"
 cp "$work/catalog.json" "$dist/catalog.json"
 for kept in archipelago-runtime; do
   ! [ -e "$dist/$kept" ] || { echo "neode-ui build now produces $kept/; the overlay needs rethinking" >&2; exit 1; }
