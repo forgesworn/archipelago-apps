@@ -25,8 +25,10 @@ class RpcError(RuntimeError):
         self.code = error.get('code')
 
 
-def rpc(method, params=None):
+def rpc(method, params=None, origin=None):
     headers = {'Content-Type': 'application/json'}
+    if origin:
+        headers['Origin'] = origin
     for cookie in cookies:
         if cookie.name == 'csrf_token':
             headers['X-CSRF-Token'] = cookie.value
@@ -45,7 +47,16 @@ def require_fresh_authorization_refusal(method, params):
     except RpcError as error:
         assert error.code == -32041, f'Unexpected authorization refusal: {error.code}'
     else:
-        raise AssertionError('Signing accepted without an unused fresh authorization')
+        raise AssertionError(f'{method} accepted without an unused fresh authorization')
+
+
+def require_foreign_origin_refusal(method, params):
+    try:
+        rpc(method, params, origin='https://unrelated.invalid')
+    except urllib.error.HTTPError as error:
+        assert error.code == 403, f'Unexpected origin refusal: {error.code}'
+    else:
+        raise AssertionError(f'{method} accepted from an unrelated website')
 
 
 def wait(check, description):
@@ -139,6 +150,18 @@ wait(lambda: running() and json.loads(subprocess.check_output(
     ['docker', 'inspect', 'spry']))[0]['State']['StartedAt'] != started_at,
     'Spry did not restart through the dashboard RPC')
 wait(ready, 'Spry did not recover readiness after restart')
+# From v2.1.34 an app's event needs the owner's session and the dashboard's own
+# origin, plus the consent prompt there, but no password each time. Signing an
+# arbitrary message still needs a fresh authorization, usable once.
+message = {'id': identity['id'], 'message': 'Generated Docker host check'}
+require_fresh_authorization_refusal('identity.sign', message)
+grant = rpc('auth.reauthenticate', {
+    'method': 'identity.sign', 'params': message,
+    'password': password, 'code': '',  # Generated owner has no TOTP enrolment.
+})
+authorized = dict(message, reauth_token=grant['reauth_token'])
+assert rpc('identity.sign', authorized)['signature']
+require_fresh_authorization_refusal('identity.sign', authorized)
 # The dashboard can launch by LAN address while the owner proof uses mDNS.
 # Both are this node's UI; an unrelated website still receives no access.
 for origin in [f'https://{environment["SPRY_RELAY_IP"]}:3744', environment['SPRY_OWNER_URL']]:
@@ -155,14 +178,8 @@ for origin in [f'https://{environment["SPRY_RELAY_IP"]}:3744', environment['SPRY
         ['payload', hashlib.sha256(body).hexdigest()], ['nonce', secrets.token_urlsafe(32)],
         ['aud', state['audience']]]}
     signing = {'id': identity['id'], 'event': event}
-    require_fresh_authorization_refusal('identity.nostr-sign', signing)
-    grant = rpc('auth.reauthenticate', {
-        'method': 'identity.nostr-sign', 'params': signing,
-        'password': password, 'code': '',  # Generated owner has no TOTP enrolment.
-    })
-    authorized = dict(signing, reauth_token=grant['reauth_token'])
-    proof = rpc('identity.nostr-sign', authorized)
-    require_fresh_authorization_refusal('identity.nostr-sign', authorized)
+    require_foreign_origin_refusal('identity.nostr-sign', signing)
+    proof = rpc('identity.nostr-sign', signing)
     header = 'Nostr ' + base64.b64encode(json.dumps(proof).encode()).decode()
     request = urllib.request.Request(node_url + '/v1/pairings/list', body,
         {'Origin': origin, 'Content-Type': 'application/json', 'Authorization': header})
@@ -193,6 +210,7 @@ print(json.dumps({'passed': True, 'scope': 'fresh-debian-docker-host-install',
     'spryReady': True, 'ownerPairingScreen': True, 'spryUninstall': True,
     'ownerLanAndMdnsOrigins': True, 'foreignOriginRefused': True,
     'realNodeOwnerApprovals': True, 'ownerProofReplayRefused': True,
+    'appSigningForeignOriginRefused': True,
     'freshSigningAuthorization': True, 'authorizationTokenReplayRefused': True,
     'dashboardStopStartRestart': True,
     'physicalHomeNetwork': False, 'dockerDesktopQualified': False}))

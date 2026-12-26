@@ -119,14 +119,12 @@ event = {'kind': 1, 'created_at': created_at,
          'content': 'Synthetic linked-signer integration event; not for publication',
          'tags': [['integration', 'linked-signer-20261113']]}
 signing = {'id': linked['id'], 'event': event}
-grant = rpc('auth.reauthenticate', {
-    'method': 'identity.nostr-sign', 'params': signing, 'password': password, 'code': ''})
-signed = rpc('identity.nostr-sign', dict(signing, reauth_token=grant['reauth_token']))
+signed = rpc('identity.nostr-sign', signing)
 assert signed['pubkey'] == linked['nostr_pubkey'] and signed['kind'] == 1
 assert signed['created_at'] == created_at and signed['content'] == event['content']
 assert re.fullmatch(r'[0-9a-f]{64}', signed['id'])
 assert re.fullmatch(r'[0-9a-f]{128}', signed['sig'])
-replay = raw('identity.nostr-sign', dict(signing, reauth_token=grant['reauth_token']))
+replay = raw('identity.export-keys', dict(export_params, reauth_token=export_grant['reauth_token']))
 assert replay.get('error'), 'Fresh-authorisation token was reusable'
 Path('/signer/signed-event.json').write_text(json.dumps(signed) + '\n')
 
