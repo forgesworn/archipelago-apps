@@ -67,9 +67,8 @@ mkdir "$work/tree"; tar -xzf "$base" -C "$work/tree"
 cp "$archy/app-catalog/catalog.json" "$work/catalog.json"
 python3 "$root/scripts/include-bundle-app.py" \
   --catalogue "$work/catalog.json" --manifest "$root/apps/spry/manifest.yml"
-catalogue_revision=$(python3 -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$work/catalog.json")
 rm -rf "$archy/web/dist/neode-ui"
-(cd "$archy/neode-ui" && npm ci --no-audit --no-fund && VITE_CATALOGUE_REVISION="$catalogue_revision" npm run build)
+(cd "$archy/neode-ui" && npm ci --no-audit --no-fund && npm run build)
 dist=$archy/web/dist/neode-ui
 test -f "$dist/index.html"
 # npm's prebuild copies the source catalogue into public/. Check the shipped
