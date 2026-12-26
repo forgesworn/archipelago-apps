@@ -64,16 +64,18 @@ mkdir "$work/tree"; tar -xzf "$base" -C "$work/tree"
 # 2. Build from clean source and verify beta's native AIUI chunk receipt.
 # Community metadata is a packaging overlay. Never dirty the source tree or
 # imply that unsigned metadata authorises a new app installation in beta.
-cp "$archy/app-catalog/catalog.json" "$work/catalog.json"
+# Upstream ships neode-ui/public/catalog.json; app-catalog/ is its generator's input.
+catalogue=$archy/neode-ui/public/catalog.json
+cp "$catalogue" "$work/catalog.json"
 python3 "$root/scripts/include-bundle-app.py" \
   --catalogue "$work/catalog.json" --manifest "$root/apps/spry/manifest.yml"
 rm -rf "$archy/web/dist/neode-ui"
 (cd "$archy/neode-ui" && npm ci --no-audit --no-fund && npm run build)
 dist=$archy/web/dist/neode-ui
 test -f "$dist/index.html"
-# npm's prebuild copies the source catalogue into public/. Check the shipped
-# file too, so that a later upstream hook cannot silently remove the listing.
-cmp "$archy/app-catalog/catalog.json" "$dist/catalog.json"
+# Check the shipped file too, so that a later upstream hook cannot silently
+# change the listing we add Spry to.
+cmp "$catalogue" "$dist/catalog.json"
 python3 "$archy/scripts/release_payload.py" ui "$dist" --commit "$(git -C "$archy" rev-parse HEAD)"
 cp "$work/catalog.json" "$dist/catalog.json"
 for kept in archipelago-runtime; do
