@@ -40,6 +40,15 @@ Release changes that affect packaging:
   directory above them belong to root, so `install-lite.sh` leaves
   `/opt/archipelago/scripts` with root as upstream's installer does.
 
+## Port guards out of date in v2.1.34 (archy `f40a28e`)
+
+`gate_open_ports_are_all_accounted_for` and
+`unauthenticated_ports_are_all_accounted_for` in `core/container/src/manifest.rs`
+fail on an unpatched checkout. The release added `listings-relay` (18181, gate
+open) and the nine `knock-knock` decoy listeners without adding them to the
+reviewed lists. `backend.yml` leaves the two tests out until upstream updates
+the lists; accepting those ports is upstream's decision, so we do not patch it.
+
 ## Beta 2 rebasing (archy `5aac0d2`)
 
 The active patch stack now targets `v2.1.0-beta.2`. Patch numbers below are
