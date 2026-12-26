@@ -39,6 +39,11 @@ Release changes that affect packaging:
 - The daemon refuses to verify images unless the verifier, its key and every
   directory above them belong to root, so `install-lite.sh` leaves
   `/opt/archipelago/scripts` with root as upstream's installer does.
+- The verifier differs by architecture and `image_verify.rs` pins a hash for
+  each. Our single dashboard bundle carries the x86-64 one, so an arm64 node on it
+  refuses any image that declares a signature. Upstream signs a separate arm64
+  release (`manifest-arm64.json`, `archipelago-frontend-2.1.34-aarch64.tar.gz`).
+  Not resolved here: it needs a second bundle, or no arm64 backend at this version.
 
 ## Port guards out of date in v2.1.34 (archy `f40a28e`)
 
